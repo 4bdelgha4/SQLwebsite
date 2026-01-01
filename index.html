@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="max-age=31536000">
+    <title>MySQL Procédural</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Variables CSS pour le thème sombre */
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --bg-highlight: #3b82f6;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-accent: #60a5fa;
+            --border-color: #475569;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --transition: all 0.3s ease;
+            
+            /* ADD THESE NEW VARIABLES */
+            --code-bg: #1a202c;
+            --code-keyword: #f472b6;
+            --code-function: #60a5fa;
+            --code-string: #34d399;
+            --code-comment: #94a3b8;
+        }
+
+        /* Reset et styles de base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Navigation latérale */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 280px;
+            background-color: var(--bg-secondary);
+            padding: 2rem 1.5rem;
+            z-index: 100;
+            transform: translateX(-100%);
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-accent);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            color: var(--bg-highlight);
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--bg-highlight);
+            color: white;
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Bouton menu mobile */
+        .menu-toggle {
+            position: fixed;
+            top: 1.5rem;
+            left: 1.5rem;
+            z-index: 101;
+            background-color: var(--bg-highlight);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .menu-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* Contenu principal */
+        .main-content {
+            margin-left: 0;
+            padding: 2rem;
+            transition: var(--transition);
+        }
+
+        .main-content.shifted {
+            margin-left: 280px;
+        }
+
+        /* Sections */
+        .section {
+            min-height: 100vh;
+            padding: 4rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-bottom: 1px solid var(--border-color);
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .section:not(.active) {
+            display: none;
+        }
+
+        .section.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+            display: inline-block;
+            color: var(--text-accent);
+            text-align: center;
+            width: 100%;
+        }
+
+        .section-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            font-weight: 400;
+            text-align: center;
+        }
+
+        /* Cartes */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border-left: 4px solid var(--bg-highlight);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--text-accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title i {
+            color: var(--bg-highlight);
+        }
+
+        /* Code blocks */
+        .code-block {
+            background-color: var(--code-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            font-family: 'Roboto Mono', monospace;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background-color: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .copy-btn:hover {
+            background-color: var(--bg-highlight);
+            color: white;
+        }
+
+        .sql-keyword {
+            color: var(--code-keyword);
+        }
+
+        .sql-function {
+            color: var(--code-function);
+        }
+
+        .sql-string {
+            color: var(--code-string);
+        }
+
+        .sql-comment {
+            color: var(--code-comment);
+        }
+
+        /* Comparaisons et analogies */
+        .analogy-box {
+            background: linear-gradient(135deg, var(--bg-highlight), #8b5cf6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            color: white;
+        }
+
+        .analogy-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Exercices */
+        .exercise {
+            background-color: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border-left: 4px solid var(--warning);
+        }
+
+        .exercise-title {
+            color: var(--warning);
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hint {
+            background-color: rgba(245, 158, 11, 0.1);
+            border-left: 4px solid var(--warning);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            background-color: var(--bg-highlight);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge-important {
+            background-color: var(--error);
+        }
+
+        .badge-success {
+            background-color: var(--success);
+        }
+
+        /* Styles pour les types de programmes - CHANGÉ EN LIGNE PAR LIGNE */
+        .program-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .program-item {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: var(--transition);
+            border-left: 4px solid;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .program-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        .program-item.procedure {
+            border-left-color: #3b82f6;
+        }
+
+        .program-item.function {
+            border-left-color: #10b981;
+        }
+
+        .program-item.trigger {
+            border-left-color: #f59e0b;
+        }
+
+        .program-item.event {
+            border-left-color: #8b5cf6;
+        }
+
+        .program-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .program-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .program-icon.procedure {
+            background-color: #3b82f6;
+        }
+
+        .program-icon.function {
+            background-color: #10b981;
+        }
+
+        .program-icon.trigger {
+            background-color: #f59e0b;
+        }
+
+        .program-icon.event {
+            background-color: #8b5cf6;
+        }
+
+        .program-title {
+            font-size: 1.8rem;
+            color: var(--text-accent);
+        }
+
+        /* Indicateur de progression */
+        .progress-indicator {
+            position: fixed;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 99;
+        }
+
+        .progress-dot {
+            display: block;
+            width: 12px;
+            height: 12px;
+            background-color: var(--border-color);
+            border-radius: 50%;
+            margin: 1rem 0;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .progress-dot.active {
+            background-color: var(--bg-highlight);
+            transform: scale(1.3);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .main-content.shifted {
+                margin-left: 0;
+            }
+            
+            .sidebar {
+                width: 250px;
+            }
+            
+            .program-list {
+                gap: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .section {
+                padding: 3rem 1rem;
+            }
+            
+            .section-title {
+                font-size: 2.5rem;
+            }
+            
+            .progress-indicator {
+                display: none;
+            }
+            
+            .program-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        /* Délais d'animation pour les cartes */
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+        .card:nth-child(5) { animation-delay: 0.5s; }
+
+        .program-item:nth-child(1) { animation-delay: 0.1s; }
+        .program-item:nth-child(2) { animation-delay: 0.2s; }
+        .program-item:nth-child(3) { animation-delay: 0.3s; }
+        .program-item:nth-child(4) { animation-delay: 0.4s; }
+
+        /* Mode sombre/clair toggle */
+        .theme-toggle {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background-color: var(--bg-highlight);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            z-index: 99;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(30deg);
+        }
+
+        /* Styles pour les sections de rappel SQL */
+        .sql-recap-section {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--bg-highlight);
+        }
+
+        .sql-category {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sql-category:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .sql-category-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .definition-box {
+            background-color: rgba(30, 41, 59, 0.5);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-left: 3px solid var(--success);
+        }
+
+        .definition-title {
+            color: var(--success);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Bouton menu mobile -->
+    <div class="menu-toggle" id="menuToggle">
+        <i class="fas fa-bars"></i>
+    </div>
+
+    <!-- Barre de navigation latérale -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-database"></i>
+                <span>MySQL Procédural</span>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="#recap" class="nav-link active">
+                    <i class="fas fa-book"></i>
+                    <span>Rappel SQL</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#intro" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    <span>Introduction</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#programs" class="nav-link">
+                    <i class="fas fa-cogs"></i>
+                    <span>Types de Programmes</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#instructions" class="nav-link">
+                    <i class="fas fa-code"></i>
+                    <span>Instructions de Base</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#control" class="nav-link">
+                    <i class="fas fa-project-diagram"></i>
+                    <span>Structures de Contrôle</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#exercises" class="nav-link">
+                    <i class="fas fa-dumbbell"></i>
+                    <span>Exercices Pratiques</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Contenu principal -->
+    <main class="main-content" id="mainContent">
+        <!-- Section de rappel SQL -->
+        <section id="recap" class="section active">
+            <h1 class="section-title">Rappel des Concepts SQL</h1>
+            <p class="section-subtitle">Fondamentaux essentiels avant d'aborder MySQL Procédural</p>
+            
+            <div class="sql-recap-section">
+                <!-- 1. DDL - Définition de Données -->
+                <div class="sql-category">
+                    <h2 class="sql-category-title"><i class="fas fa-database"></i> 1. DDL - Définition de Données</h2>
+                    <div class="definition-box">
+                        <div class="definition-title">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Définition</span>
+                        </div>
+                        <p>Commandes pour créer, modifier ou supprimer la structure de la base de données</p>
+                    </div>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Base de données</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
+<pre><code><span class="sql-comment">-- Création d'une base de données</span>
+<span class="sql-keyword">CREATE DATABASE</span> eshop_app_db;
+
+<span class="sql-comment">-- Suppression d'une base de données</span>
+<span class="sql-keyword">DROP DATABASE</span> eshop_app_db;</code></pre>
+                        <div class="definition-box" style="margin-top: 1rem;">
+                            <div class="definition-title">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>Définition</span>
+                            </div>
+                            <p><strong>CREATE</strong> crée une nouvelle base de données, <strong>DROP</strong> la supprime complètement</p>
+                        </div>
+                    </div>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Table</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
+<pre><code><span class="sql-keyword">CREATE TABLE</span> clients (
+    id <span class="sql-keyword">INT NOT NULL AUTO_INCREMENT</span>,
+    nom <span class="sql-keyword">CHAR</span>(50) <span class="sql-keyword">NOT NULL</span>,
+    prenom <span class="sql-keyword">CHAR</span>(40),
+    date_naissance <span class="sql-keyword">DATE</span>,
+    adresse <span class="sql-keyword">VARCHAR</span>(50) <span class="sql-keyword">DEFAULT</span> <span class="sql-string">'Agadir'</span>,
+    <span class="sql-keyword">PRIMARY KEY</span> (id)
+) <span class="sql-keyword">ENGINE</span> = InnoDB;</code></pre>
+                        <div class="definition-box" style="margin-top: 1rem;">
+                            <div class="definition-title">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>Définition</span>
+                            </div>
+                            <p>Crée une structure de table avec des colonnes, leurs types et contraintes</p>
+                        </div>
+                    </div>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Modification de table</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
+<pre><code><span class="sql-comment">-- Ajouter une colonne</span>
+<span class="sql-keyword">ALTER TABLE</span> clients <span class="sql-keyword">ADD</span> Email <span class="sql-keyword">varchar</span>(255);
+
+<span class="sql-comment">-- Supprimer une colonne</span>
+<span class="sql-keyword">ALTER TABLE</span> clients <span class="sql-keyword">DROP COLUMN</span> Email;
+
+<span class="sql-comment">-- Modifier le type d'une colonne</span>
+<span class="sql-keyword">ALTER TABLE</span> clients <span class="sql-keyword">MODIFY COLUMN</span> date_naissance <span class="sql-keyword">int</span>;</code></pre>
+                        <div class="definition-box" style="margin-top: 1rem;">
+                            <div class="definition-title">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>Définition</span>
+                            </div>
+                            <p>Permet d'ajouter, supprimer ou modifier des colonnes dans une table existante</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 2. DML - Manipulation de Données -->
+                <div class="sql-category">
+                    <h2 class="sql-category-title"><i class="fas fa-edit"></i> 2. DML - Manipulation de Données</h2>
+                    <div class="definition-box">
+                        <div class="definition-title">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Définition</span>
+                        </div>
+                        <p>Commandes pour ajouter, modifier ou supprimer des données dans les tables</p>
+                    </div>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>INSERT - Insertion de données</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
+<pre><code><span class="sql-keyword">INSERT INTO</span> clients(nom, prenom, date_naissance, adresse)
+<span class="sql-keyword">VALUES</span>(<span class="sql-string">"alami"</span>, <span class="sql-string">"said"</span>, <span class="sql-string">"1980-5-22"</span>, <span class="sql-string">"casa"</span>);</code></pre>
+                        <div class="definition-box" style="margin-top: 1rem;">
+                            <div class="definition-title">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>Définition</span>
+                            </div>
+                            <p>Insère de nouvelles lignes (enregistrements) dans une table</p>
+                        </div>
+                    </div>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>UPDATE - Modification de données</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
+<pre><code><span class="sql-keyword">UPDATE</span> clients
+<span class="sql-keyword">SET</span> nom=<span class="sql-string">'Fadani'</span>, adresse=<span class="sql-string">"Rabat"</span>
+<span class="sql-keyword">WHERE</span> id=2;</code></pre>
+                        <div class="definition-box" style="margin-top: 1rem;">
+                            <div class="definition-title">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>Définition</span>
+                            </div>
+                            <p>Modifie les données existantes dans une ou plusieurs lignes</p>
+                        </div>
+                    </div>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>DELETE - Suppression de données</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
+<pre><code><span class="sql-keyword">DELETE FROM</span> clients <span class="sql-keyword">WHERE</span> id=3;</code></pre>
+                        <div class="definition-box" style="margin-top: 1rem;">
+                            <div class="definition-title">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>Définition</span>
+                            </div>
+                            <p>Supprime des lignes d'une table selon une condition</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 3. SELECT - Interrogation -->
+                <div class="sql-category">
+                    <h2 class="sql-category-title"><i class="fas fa-search"></i> 3. SELECT - Interrogation</h2>
+                    <div class="definition-box">
+                        <div class="definition-title">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Définition</span>
+                        </div>
+                        <p>Commande pour récupérer et afficher des données depuis une ou plusieurs tables</p>
+                    </div>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Requête simple</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
+<pre><code><span class="sql-keyword">SELECT</span> nom, prenom, adresse
+<span class="sql-keyword">FROM</span> clients
+<span class="sql-keyword">WHERE</span> adresse=<span class="sql-string">'Agadir'</span>;</code></pre>
+                        <div class="definition-box" style="margin-top: 1rem;">
+                            <div class="definition-title">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>Définition</span>
+                            </div>
+                            <p>Récupère des colonnes spécifiques avec une condition de filtrage</p>
+                        </div>
+                    </div>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Requête avec jointure</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
+<pre><code><span class="sql-keyword">SELECT</span> produit.designation, categorie.nom_cat
+<span class="sql-keyword">FROM</span> produit
+<span class="sql-keyword">INNER JOIN</span> categorie <span class="sql-keyword">ON</span> produit.id_cat = categorie.id;</code></pre>
+                        <div class="definition-box" style="margin-top: 1rem;">
+                            <div class="definition-title">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>Définition</span>
+                            </div>
+                            <p>Combine des données de plusieurs tables liées par une relation</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 4. Concepts Avancés -->
+                <div class="sql-category">
+                    <h2 class="sql-category-title"><i class="fas fa-star"></i> 4. Concepts Avancés</h2>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Vue (VIEW)</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
+<pre><code><span class="sql-keyword">CREATE VIEW</span> vw_clients_agadir <span class="sql-keyword">AS</span>
+<span class="sql-keyword">SELECT</span> * <span class="sql-keyword">FROM</span> clients
+<span class="sql-keyword">WHERE</span> <span class="sql-function">UPPER</span>(adresse) = <span class="sql-function">UPPER</span>(<span class="sql-string">"agadir"</span>);</code></pre>
+                        <div class="definition-box" style="margin-top: 1rem;">
+                            <div class="definition-title">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>Définition</span>
+                            </div>
+                            <p>Table virtuelle qui stocke une requête SELECT réutilisable, toujours à jour avec les données source</p>
+                        </div>
+                    </div>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Table temporaire</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
+<pre><code><span class="sql-keyword">CREATE TEMPORARY TABLE</span> temp_clients
+<span class="sql-keyword">SELECT</span> * <span class="sql-keyword">FROM</span> clients <span class="sql-keyword">LIMIT</span> 0;</code></pre>
+                        <div class="definition-box" style="margin-top: 1rem;">
+                            <div class="definition-title">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>Définition</span>
+                            </div>
+                            <p>Table qui existe uniquement pendant la session en cours, utile pour stocker des résultats intermédiaires</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section d'introduction -->
+        <section id="intro" class="section">
+            <h1 class="section-title">Introduction à MySQL Procédural</h1>
+            <p class="section-subtitle">Programmation avancée dans les bases de données MySQL</p>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-lightbulb"></i> Qu'est-ce que MySQL Procédural ?</h2>
+                <p>MySQL procédural est une extension du SQL standard qui ajoute des structures de programmation comme les conditions, les boucles, les variables et les sous-programmes directement au sein du SGBD.</p>
+                
+                <div class="analogy-box">
+                    <h3 class="analogy-title"><i class="fas fa-brain"></i> Analogie Culinaire</h3>
+                    <p><strong>SQL standard</strong> c'est comme suivre une recette simple étape par étape. <strong>MySQL procédural</strong> c'est comme être un chef qui peut créer des sous-recettes (procédures), réutiliser des préparations (fonctions), et adapter la recette en fonction des ingrédients disponibles (structures de contrôle).</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-balance-scale"></i> SQL Standard vs SQL Procédural</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>SQL Standard (Déclaratif)</span>
+                    </div>
+                    <pre><code>-- On dit CE QU'ON VEUT, pas COMMENT l'obtenir
+<span class="sql-keyword">SELECT</span> nom, prenom 
+<span class="sql-keyword">FROM</span> clients 
+<span class="sql-keyword">WHERE</span> ville = <span class="sql-string">'Paris'</span>;</code></pre>
+                </div>
+                
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>SQL Procédural (Impératif)</span>
+                    </div>
+<pre><code><span class="sql-keyword">DELIMITER</span> $$
+<span class="sql-keyword">CREATE PROCEDURE</span> <span class="sql-function">clients_par_ville</span>(<span class="sql-keyword">IN</span> ville_param <span class="sql-keyword">VARCHAR</span>(50))
+<span class="sql-keyword">BEGIN</span>
+    <span class="sql-keyword">DECLARE</span> compteur <span class="sql-keyword">INT</span> <span class="sql-keyword">DEFAULT</span> 0;
+    
+    <span class="sql-comment">-- Logique procédurale</span>
+    <span class="sql-keyword">SELECT</span> <span class="sql-function">COUNT</span>(*) <span class="sql-keyword">INTO</span> compteur
+    <span class="sql-keyword">FROM</span> clients 
+    <span class="sql-keyword">WHERE</span> ville = ville_param;
+    
+    <span class="sql-keyword">IF</span> compteur > 0 <span class="sql-keyword">THEN</span>
+        <span class="sql-keyword">SELECT</span> * <span class="sql-keyword">FROM</span> clients 
+        <span class="sql-keyword">WHERE</span> ville = ville_param;
+    <span class="sql-keyword">ELSE</span>
+        <span class="sql-keyword">SELECT</span> <span class="sql-string">'Aucun client dans cette ville'</span>;
+    <span class="sql-keyword">END IF</span>;
+<span class="sql-keyword">END</span>$$
+<span class="sql-keyword">DELIMITER</span> ;</code></pre>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-check-circle"></i> Quand utiliser MySQL Procédural ?</h2>
+                <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem;">
+                    <div style="flex: 1; min-width: 250px;">
+                        <h3 style="color: var(--success); margin-bottom: 0.5rem;"><i class="fas fa-thumbs-up"></i> Avantages</h3>
+                        <ul style="padding-left: 1.5rem;">
+                            <li>Logique métier centralisée dans la base</li>
+                            <li>Réduction du trafic réseau (une seule requête)</li>
+                            <li>Meilleure sécurité (masquage de la structure)</li>
+                            <li>Performance optimisée (précompilation)</li>
+                            <li>Maintenance simplifiée (un seul point de modification)</li>
+                        </ul>
+                    </div>
+                    <div style="flex: 1; min-width: 250px;">
+                        <h3 style="color: var(--error); margin-bottom: 0.5rem;"><i class="fas fa-exclamation-triangle"></i> Limites</h3>
+                        <ul style="padding-left: 1.5rem;">
+                            <li>Courbe d'apprentissage plus raide</li>
+                            <li>Débogage plus complexe</li>
+                            <li>Portabilité réduite (spécifique à MySQL)</li>
+                            <li>Risque de logique trop complexe dans la DB</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section types de programmes -->
+        <section id="programs" class="section">
+            <h1 class="section-title">Types de Programmes MySQL</h1>
+            <p class="section-subtitle">Procédures, fonctions, déclencheurs et événements</p>
+            
+            <div class="program-list">
+                <!-- Procédures Stockées -->
+                <div class="program-item procedure">
+                    <div class="program-header">
+                        <div class="program-icon procedure">
+                            <i class="fas fa-cube"></i>
+                        </div>
+                        <div>
+                            <h2 class="program-title">Procédures Stockées</h2>
+                            <p>Bloc de code réutilisable qui exécute une série d'instructions SQL. Peut avoir des paramètres d'entrée (IN), de sortie (OUT) ou les deux (INOUT).</p>
+                        </div>
+                    </div>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Exemple de procédure stockée</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
+<pre><code><span class="sql-keyword">CREATE PROCEDURE</span> <span class="sql-function">ajouter_client</span>(
+    <span class="sql-keyword">IN</span> nom_param <span class="sql-keyword">VARCHAR</span>(50),
+    <span class="sql-keyword">OUT</span> nouvel_id <span class="sql-keyword">INT</span>
+)
+<span class="sql-keyword">BEGIN</span>
+    <span class="sql-keyword">INSERT INTO</span> clients(nom) <span class="sql-keyword">VALUES</span>(nom_param);
+    <span class="sql-keyword">SET</span> nouvel_id = <span class="sql-function">LAST_INSERT_ID</span>();
+<span class="sql-keyword">END</span>;</code></pre>
+                    </div>
+                    
+                    <div style="margin-top: 1rem;">
+                        <div class="badge">SANS valeur de retour</div>
+                        <div class="badge">EXÉCUTÉ avec CALL</div>
+                        <div class="badge">PEUT modifier les données</div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem; padding: 1rem; background-color: rgba(59, 130, 246, 0.1); border-radius: 8px;">
+                        <p><strong>Cas d'utilisation :</strong> Centraliser la logique métier, exécuter plusieurs opérations en une seule requête, améliorer la sécurité en masquant la structure des tables.</p>
+                    </div>
+                </div>
+                
+                <!-- Fonctions -->
+                <div class="program-item function">
+                    <div class="program-header">
+                        <div class="program-icon function">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <div>
+                            <h2 class="program-title">Fonctions</h2>
+                            <p>Bloc de code qui retourne toujours une valeur unique. Utilisable dans les requêtes SQL comme n'importe quelle fonction native.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Exemple de fonction</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
+<pre><code><span class="sql-keyword">CREATE FUNCTION</span> <span class="sql-function">age_client</span>(date_naissance <span class="sql-keyword">DATE</span>)
+<span class="sql-keyword">RETURNS</span> <span class="sql-keyword">INT</span>
+<span class="sql-keyword">DETERMINISTIC</span>
+<span class="sql-keyword">BEGIN</span>
+    <span class="sql-keyword">RETURN</span> <span class="sql-function">TIMESTAMPDIFF</span>(<span class="sql-keyword">YEAR</span>, date_naissance, <span class="sql-function">CURDATE</span>());
+<span class="sql-keyword">END</span>;</code></pre>
+                    </div>
+                    
+                    <div style="margin-top: 1rem;">
+                        <div class="badge badge-success">AVEC valeur de retour</div>
+                        <div class="badge">UTILISÉE dans SELECT</div>
+                        <div class="badge">NE modifie PAS les données</div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem; padding: 1rem; background-color: rgba(16, 185, 129, 0.1); border-radius: 8px;">
+                        <p><strong>Cas d'utilisation :</strong> Calculs réutilisables, transformations de données, validation de données, encapsuler une logique métier complexe dans une expression simple.</p>
+                    </div>
+                </div>
+                
+            
+            <div class="card" style="margin-top: 2rem;">
+                <h2 class="card-title"><i class="fas fa-question-circle"></i> Comment choisir le bon type de programme ?</h2>
+                <div style="margin-top: 1rem;">
+                    <p><strong>Procédure stockée</strong> : Quand vous avez besoin d'exécuter plusieurs opérations et que vous voulez centraliser la logique métier.</p>
+                    <p><strong>Fonction</strong> : Quand vous avez besoin d'un calcul réutilisable dans vos requêtes SELECT, WHERE, etc.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section instructions de base -->
+        <section id="instructions" class="section">
+            <h1 class="section-title">Instructions de Base</h1>
+            <p class="section-subtitle">Les fondations du langage procédural MySQL</p>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-variable"></i> Déclaration de Variables</h2>
+                <p>Les variables permettent de stocker des valeurs temporaires pendant l'exécution d'un programme.</p>
+                
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>Syntaxe de déclaration</span>
+                        <button class="copy-btn">Copier</button>
+                    </div>
+<pre><code><span class="sql-comment">-- Déclaration simple</span>
+<span class="sql-keyword">DECLARE</span> nom_variable type_de_donnee [<span class="sql-keyword">DEFAULT</span> valeur_par_defaut];
+
+<span class="sql-comment">-- Exemples pratiques</span>
+<span class="sql-keyword">DECLARE</span> age_client <span class="sql-keyword">INT</span> <span class="sql-keyword">DEFAULT</span> 0;
+<span class="sql-keyword">DECLARE</span> nom_complet <span class="sql-keyword">VARCHAR</span>(100);
+<span class="sql-keyword">DECLARE</span> est_actif <span class="sql-keyword">BOOLEAN</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-keyword">TRUE</span>;
+<span class="sql-keyword">DECLARE</span> date_inscription <span class="sql-keyword">DATE</span>;
+<span class="sql-keyword">DECLARE</span> montant_total <span class="sql-keyword">DECIMAL</span>(10,2);</code></pre>
+                </div>
+                
+                <div class="hint">
+                    <p><i class="fas fa-lightbulb"></i> <strong>Astuce :</strong> Les variables doivent être déclarées au début du bloc, avant toute instruction exécutable.</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-equals"></i> Affectation de Valeurs (SET)</h2>
+                <p>L'instruction SET permet d'assigner une valeur à une variable.</p>
+                
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>Différentes méthodes d'affectation</span>
+                        <button class="copy-btn">Copier</button>
+                    </div>
+<pre><code><span class="sql-comment">-- Affectation directe</span>
+<span class="sql-keyword">SET</span> age_client = 25;
+<span class="sql-keyword">SET</span> nom_complet = <span class="sql-string">'Jean Dupont'</span>;
+
+<span class="sql-comment">-- Affectation depuis une requête SELECT</span>
+<span class="sql-keyword">SELECT</span> <span class="sql-function">COUNT</span>(*) <span class="sql-keyword">INTO</span> nombre_clients
+<span class="sql-keyword">FROM</span> clients
+<span class="sql-keyword">WHERE</span> ville = <span class="sql-string">'Paris'</span>;
+
+<span class="sql-comment">-- Affectation avec opération</span>
+<span class="sql-keyword">SET</span> montant_ttc = montant_ht * 1.2;
+<span class="sql-keyword">SET</span> compteur = compteur + 1;</code></pre>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-code-branch"></i> Blocs BEGIN/END</h2>
+                <p>Les blocs BEGIN/END délimitent un groupe d'instructions qui seront exécutées ensemble.</p>
+                
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>Structure d'un bloc</span>
+                        <button class="copy-btn">Copier</button>
+                    </div>
+<pre><code><span class="sql-keyword">BEGIN</span>
+    <span class="sql-comment">-- Déclaration des variables (au début)</span>
+    <span class="sql-keyword">DECLARE</span> var1 <span class="sql-keyword">INT</span>;
+    <span class="sql-keyword">DECLARE</span> var2 <span class="sql-keyword">VARCHAR</span>(50);
+    
+    <span class="sql-comment">-- Instructions exécutables</span>
+    <span class="sql-keyword">SET</span> var1 = 10;
+    <span class="sql-keyword">SET</span> var2 = <span class="sql-string">'Test'</span>;
+    
+    <span class="sql-comment">-- Requêtes SQL</span>
+    <span class="sql-keyword">SELECT</span> var1, var2;
+    
+    <span class="sql-comment">-- Logique conditionnelle</span>
+    <span class="sql-keyword">IF</span> var1 > 5 <span class="sql-keyword">THEN</span>
+        <span class="sql-keyword">SELECT</span> <span class="sql-string">'Var1 est supérieur à 5'</span>;
+    <span class="sql-keyword">END IF</span>;
+<span class="sql-keyword">END</span></code></pre>
+                </div>
+                
+                <div class="analogy-box">
+                    <h3 class="analogy-title"><i class="fas fa-box"></i> Analogie</h3>
+                    <p>Un bloc BEGIN/END c'est comme une boîte qui contient plusieurs instructions. Toutes les instructions à l'intérieur sont exécutées ensemble, et les variables déclarées à l'intérieur n'existent qu'à l'intérieur de cette boîte (portée locale).</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-comment"></i> Commentaires</h2>
+                <p>Les commentaires sont essentiels pour documenter votre code et le rendre compréhensible.</p>
+                
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>Types de commentaires en MySQL</span>
+                        <button class="copy-btn">Copier</button>
+                    </div>
+<pre><code><span class="sql-comment">-- Commentaire sur une ligne (deux tirets suivis d'un espace)</span>
+
+<span class="sql-comment"># Alternative pour commentaire sur une ligne (dièse)</span>
+
+<span class="sql-comment">/* 
+   Commentaire sur plusieurs lignes
+   Utile pour les explications longues
+   ou pour "commenter" du code temporairement
+*/</span>
+
+<span class="sql-comment">-- Exemple pratique</span>
+<span class="sql-keyword">CREATE PROCEDURE</span> <span class="sql-function">exemple_commentaire</span>()
+<span class="sql-keyword">BEGIN</span>
+    <span class="sql-comment">-- Cette variable stocke l'âge du client</span>
+    <span class="sql-keyword">DECLARE</span> age <span class="sql-keyword">INT</span>;
+    
+    <span class="sql-comment">/* 
+       Calcul de l'âge à partir de la date de naissance
+       Utilisation de TIMESTAMPDIFF pour plus de précision
+    */</span>
+    <span class="sql-keyword">SELECT</span> <span class="sql-function">TIMESTAMPDIFF</span>(<span class="sql-keyword">YEAR</span>, date_naissance, <span class="sql-function">CURDATE</span>()) 
+    <span class="sql-keyword">INTO</span> age
+    <span class="sql-keyword">FROM</span> clients
+    <span class="sql-keyword">WHERE</span> id = 1;
+    
+    <span class="sql-comment">-- Afficher le résultat</span>
+    <span class="sql-keyword">SELECT</span> age;
+<span class="sql-keyword">END</span>;</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section structures de contrôle -->
+        <section id="control" class="section">
+            <h1 class="section-title">Structures de Contrôle</h1>
+            <p class="section-subtitle">Conditionnelles, boucles et contrôle de flux</p>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-question"></i> Conditionnelles : IF/ELSE</h2>
+                <p>Permet d'exécuter du code en fonction d'une condition.</p>
+                
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>Syntaxe IF/ELSE/ELSEIF</span>
+                        <button class="copy-btn">Copier</button>
+                    </div>
+<pre><code><span class="sql-keyword">IF</span> condition <span class="sql-keyword">THEN</span>
+    <span class="sql-comment">-- instructions si condition vraie</span>
+<span class="sql-keyword">ELSEIF</span> autre_condition <span class="sql-keyword">THEN</span>
+    <span class="sql-comment">-- instructions si autre_condition vraie</span>
+<span class="sql-keyword">ELSE</span>
+    <span class="sql-comment">-- instructions si aucune condition n'est vraie</span>
+<span class="sql-keyword">END IF</span>;</code></pre>
+                </div>
+                
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>Exemple pratique : Catégorisation des clients</span>
+                        <button class="copy-btn">Copier</button>
+                    </div>
+<pre><code><span class="sql-keyword">CREATE PROCEDURE</span> <span class="sql-function">categoriser_client</span>(<span class="sql-keyword">IN</span> client_id <span class="sql-keyword">INT</span>)
+<span class="sql-keyword">BEGIN</span>
+    <span class="sql-keyword">DECLARE</span> total_achats <span class="sql-keyword">DECIMAL</span>(10,2);
+    <span class="sql-keyword">DECLARE</span> categorie <span class="sql-keyword">VARCHAR</span>(20);
+    
+    <span class="sql-comment">-- Calcul du total des achats</span>
+    <span class="sql-keyword">SELECT</span> <span class="sql-function">SUM</span>(montant) <span class="sql-keyword">INTO</span> total_achats
+    <span class="sql-keyword">FROM</span> commandes
+    <span class="sql-keyword">WHERE</span> id_client = client_id;
+    
+    <span class="sql-comment">-- Catégorisation basée sur le total</span>
+    <span class="sql-keyword">IF</span> total_achats <span class="sql-keyword">IS NULL</span> <span class="sql-keyword">THEN</span>
+        <span class="sql-keyword">SET</span> categorie = <span class="sql-string">'Nouveau'</span>;
+    <span class="sql-keyword">ELSEIF</span> total_achats >= 1000 <span class="sql-keyword">THEN</span>
+        <span class="sql-keyword">SET</span> categorie = <span class="sql-string">'Premium'</span>;
+    <span class="sql-keyword">ELSEIF</span> total_achats >= 500 <span class="sql-keyword">THEN</span>
+        <span class="sql-keyword">SET</span> categorie = <span class="sql-string">'Régulier'</span>;
+    <span class="sql-keyword">ELSE</span>
+        <span class="sql-keyword">SET</span> categorie = <span class="sql-string">'Occasionnel'</span>;
+    <span class="sql-keyword">END IF</span>;
+    
+    <span class="sql-keyword">SELECT</span> categorie;
+<span class="sql-keyword">END</span>;</code></pre>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-sitemap"></i> Conditionnelles : CASE</h2>
+                <p>Alternative à IF/ELSE pour tester plusieurs valeurs d'une même variable.</p>
+                
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>Deux syntaxes possibles</span>
+                        <button class="copy-btn">Copier</button>
+                    </div>
+<pre><code><span class="sql-comment">-- Syntaxe 1 : CASE avec valeur (comme switch)</span>
+<span class="sql-keyword">CASE</span> variable
+    <span class="sql-keyword">WHEN</span> valeur1 <span class="sql-keyword">THEN</span> instructions1
+    <span class="sql-keyword">WHEN</span> valeur2 <span class="sql-keyword">THEN</span> instructions2
+    <span class="sql-keyword">ELSE</span> instructions_par_defaut
+<span class="sql-keyword">END CASE</span>;
+
+<span class="sql-comment">-- Syntaxe 2 : CASE avec conditions (comme if/elseif)</span>
+<span class="sql-keyword">CASE</span>
+    <span class="sql-keyword">WHEN</span> condition1 <span class="sql-keyword">THEN</span> instructions1
+    <span class="sql-keyword">WHEN</span> condition2 <span class="sql-keyword">THEN</span> instructions2
+    <span class="sql-keyword">ELSE</span> instructions_par_defaut
+<span class="sql-keyword">END CASE</span>;</code></pre>
+                </div>
+                
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>Exemple : Notation en lettres</span>
+                        <button class="copy-btn">Copier</button>
+                    </div>
+<pre><code><span class="sql-keyword">CREATE FUNCTION</span> <span class="sql-function">note_en_lettre</span>(note <span class="sql-keyword">DECIMAL</span>(4,2))
+<span class="sql-keyword">RETURNS</span> <span class="sql-keyword">VARCHAR</span>(2)
+<span class="sql-keyword">DETERMINISTIC</span>
+<span class="sql-keyword">BEGIN</span>
+    <span class="sql-keyword">DECLARE</span> lettre <span class="sql-keyword">VARCHAR</span>(2);
+    
+    <span class="sql-keyword">CASE</span>
+        <span class="sql-keyword">WHEN</span> note >= 16 <span class="sql-keyword">THEN</span> <span class="sql-keyword">SET</span> lettre = <span class="sql-string">'A'</span>;
+        <span class="sql-keyword">WHEN</span> note >= 14 <span class="sql-keyword">THEN</span> <span class="sql-keyword">SET</span> lettre = <span class="sql-string">'B'</span>;
+        <span class="sql-keyword">WHEN</span> note >= 12 <span class="sql-keyword">THEN</span> <span class="sql-keyword">SET</span> lettre = <span class="sql-string">'C'</span>;
+        <span class="sql-keyword">WHEN</span> note >= 10 <span class="sql-keyword">THEN</span> <span class="sql-keyword">SET</span> lettre = <span class="sql-string">'D'</span>;
+        <span class="sql-keyword">ELSE</span> <span class="sql-keyword">SET</span> lettre = <span class="sql-string">'F'</span>;
+    <span class="sql-keyword">END CASE</span>;
+    
+    <span class="sql-keyword">RETURN</span> lettre;
+<span class="sql-keyword">END</span>;</code></pre>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-redo"></i> Boucles : LOOP, WHILE, REPEAT</h2>
+                <p>Trois types de boucles pour répéter des instructions.</p>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+                    <div>
+                        <h3 style="color: var(--text-accent); margin-bottom: 0.5rem;">LOOP</h3>
+                        <div class="code-block" style="font-size: 0.9rem;">
+<pre><code><span class="sql-keyword">nom_boucle</span>: <span class="sql-keyword">LOOP</span>
+    <span class="sql-comment">-- instructions</span>
+    <span class="sql-keyword">IF</span> condition <span class="sql-keyword">THEN</span>
+        <span class="sql-keyword">LEAVE</span> nom_boucle; <span class="sql-comment">-- sortie</span>
+    <span class="sql-keyword">END IF</span>;
+    <span class="sql-comment">-- ITERATE nom_boucle; -- passe à l'itération suivante</span>
+<span class="sql-keyword">END LOOP</span> nom_boucle;</code></pre>
+                        </div>
+                        <p style="margin-top: 0.5rem;">Boucle infinie nécessitant un LEAVE explicite.</p>
+                    </div>
+                    
+                    <div>
+                        <h3 style="color: var(--text-accent); margin-bottom: 0.5rem;">WHILE</h3>
+                        <div class="code-block" style="font-size: 0.9rem;">
+<pre><code><span class="sql-keyword">WHILE</span> condition <span class="sql-keyword">DO</span>
+    <span class="sql-comment">-- instructions</span>
+<span class="sql-keyword">END WHILE</span>;</code></pre>
+                        </div>
+                        <p style="margin-top: 0.5rem;">Exécute tant que la condition est vraie (test au début).</p>
+                    </div>
+                    
+                    <div>
+                        <h3 style="color: var(--text-accent); margin-bottom: 0.5rem;">REPEAT</h3>
+                        <div class="code-block" style="font-size: 0.9rem;">
+<pre><code><span class="sql-keyword">REPEAT</span>
+    <span class="sql-comment">-- instructions</span>
+<span class="sql-keyword">UNTIL</span> condition
+<span class="sql-keyword">END REPEAT</span>;</code></pre>
+                        </div>
+                        <p style="margin-top: 0.5rem;">Exécute jusqu'à ce que la condition soit vraie (test à la fin).</p>
+                    </div>
+                </div>
+                
+                <div class="code-block" style="margin-top: 1.5rem;">
+                    <div class="code-header">
+                        <span>Exemple : Génération de données de test</span>
+                        <button class="copy-btn">Copier</button>
+                    </div>
+<pre><code><span class="sql-keyword">CREATE PROCEDURE</span> <span class="sql-function">generer_clients_test</span>(<span class="sql-keyword">IN</span> nombre <span class="sql-keyword">INT</span>)
+<span class="sql-keyword">BEGIN</span>
+    <span class="sql-keyword">DECLARE</span> compteur <span class="sql-keyword">INT DEFAULT</span> 1;
+    <span class="sql-keyword">DECLARE</span> nom_client <span class="sql-keyword">VARCHAR</span>(50);
+    <span class="sql-keyword">DECLARE</span> prenom_client <span class="sql-keyword">VARCHAR</span>(50);
+    
+    <span class="sql-comment">-- Boucle WHILE pour générer N clients</span>
+    <span class="sql-keyword">WHILE</span> compteur <= nombre <span class="sql-keyword">DO</span>
+        <span class="sql-keyword">SET</span> nom_client = <span class="sql-function">CONCAT</span>(<span class="sql-string">'Client'</span>, compteur);
+        <span class="sql-keyword">SET</span> prenom_client = <span class="sql-function">CONCAT</span>(<span class="sql-string">'Prénom'</span>, compteur);
+        
+        <span class="sql-keyword">INSERT INTO</span> clients(nom, prenom, date_inscription)
+        <span class="sql-keyword">VALUES</span> (nom_client, prenom_client, <span class="sql-function">CURDATE</span>());
+        
+        <span class="sql-keyword">SET</span> compteur = compteur + 1;
+    <span class="sql-keyword">END WHILE</span>;
+    
+    <span class="sql-keyword">SELECT</span> <span class="sql-function">CONCAT</span>(nombre, <span class="sql-string">' clients générés'</span>) <span class="sql-keyword">AS</span> resultat;
+<span class="sql-keyword">END</span>;</code></pre>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-sign-out-alt"></i> Contrôle de flux : LEAVE et ITERATE</h2>
+                <p>Instructions spéciales pour contrôler l'exécution des boucles.</p>
+                
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>Comparaison LEAVE vs ITERATE</span>
+                        <button class="copy-btn">Copier</button>
+                    </div>
+<pre><code><span class="sql-keyword">CREATE PROCEDURE</span> <span class="sql-function">demo_leave_iterate</span>()
+<span class="sql-keyword">BEGIN</span>
+    <span class="sql-keyword">DECLARE</span> i <span class="sql-keyword">INT DEFAULT</span> 1;
+    <span class="sql-keyword">DECLARE</span> resultat <span class="sql-keyword">VARCHAR</span>(255) <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>;
+    
+    boucle_principale: <span class="sql-keyword">LOOP</span>
+        <span class="sql-keyword">IF</span> i > 10 <span class="sql-keyword">THEN</span>
+            <span class="sql-keyword">LEAVE</span> boucle_principale; <span class="sql-comment">-- Sort complètement de la boucle</span>
+        <span class="sql-keyword">END IF</span>;
+        
+        <span class="sql-keyword">IF</span> i % 2 = 0 <span class="sql-keyword">THEN</span>
+            <span class="sql-keyword">SET</span> i = i + 1;
+            <span class="sql-keyword">ITERATE</span> boucle_principale; <span class="sql-comment">-- Passe à l'itération suivante</span>
+        <span class="sql-keyword">END IF</span>;
+        
+        <span class="sql-keyword">SET</span> resultat = <span class="sql-function">CONCAT</span>(resultat, i, <span class="sql-string">', '</span>);
+        <span class="sql-keyword">SET</span> i = i + 1;
+    <span class="sql-keyword">END LOOP</span> boucle_principale;
+    
+    <span class="sql-keyword">SELECT</span> resultat; <span class="sql-comment">-- Affiche "1, 3, 5, 7, 9, "</span>
+<span class="sql-keyword">END</span>;</code></pre>
+                </div>
+                
+                <div class="analogy-box">
+                    <h3 class="analogy-title"><i class="fas fa-road"></i> Analogie avec la conduite</h3>
+                    <p><strong>LEAVE</strong> c'est comme sortir de l'autoroute à la prochaine sortie (on quitte complètement la boucle). <strong>ITERATE</strong> c'est comme sauter une sortie et continuer sur l'autoroute (on passe à l'itération suivante sans exécuter le reste du code de l'itération courante).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section exercices -->
+        <section id="exercises" class="section">
+            <h1 class="section-title">Exercices Pratiques</h1>
+            <p class="section-subtitle">Testez vos connaissances avec ces exercices progressifs</p>
+            
+            <div class="exercise">
+                <h2 class="exercise-title"><i class="fas fa-pen"></i> Exercice 1 : Première procédure</h2>
+                <p>Créez une procédure stockée appelée <code>compter_clients_ville</code> qui :</p>
+                <ul style="padding-left: 1.5rem; margin: 1rem 0;">
+                    <li>Accepte un paramètre d'entrée <code>ville_param</code> de type VARCHAR(50)</li>
+                    <li>Compte le nombre de clients dans cette ville</li>
+                    <li>Retourne un message indiquant "Il y a X clients à [ville]"</li>
+                    <li>Si aucun client n'est trouvé, retourne "Aucun client à [ville]"</li>
+                </ul>
+                
+                <div class="hint">
+                    <p><i class="fas fa-lightbulb"></i> <strong>Indice :</strong> Utilisez DECLARE pour une variable de comptage, SELECT...INTO pour stocker le résultat du COUNT, et IF/ELSE pour gérer les deux cas.</p>
+                </div>
+                
+                <details style="margin-top: 1rem;">
+                    <summary style="background-color: var(--bg-secondary); padding: 0.75rem; border-radius: 8px; cursor: pointer;">Voir la solution</summary>
+                    <div class="code-block" style="margin-top: 0.5rem;">
+<pre><code><span class="sql-keyword">DELIMITER</span> $$
+<span class="sql-keyword">CREATE PROCEDURE</span> <span class="sql-function">compter_clients_ville</span>(
+    <span class="sql-keyword">IN</span> ville_param <span class="sql-keyword">VARCHAR</span>(50)
+)
+<span class="sql-keyword">BEGIN</span>
+    <span class="sql-keyword">DECLARE</span> nombre_clients <span class="sql-keyword">INT</span>;
+    
+    <span class="sql-keyword">SELECT</span> <span class="sql-function">COUNT</span>(*) <span class="sql-keyword">INTO</span> nombre_clients
+    <span class="sql-keyword">FROM</span> clients
+    <span class="sql-keyword">WHERE</span> ville = ville_param;
+    
+    <span class="sql-keyword">IF</span> nombre_clients > 0 <span class="sql-keyword">THEN</span>
+        <span class="sql-keyword">SELECT</span> <span class="sql-function">CONCAT</span>(<span class="sql-string">'Il y a '</span>, nombre_clients, 
+                      <span class="sql-string">' clients à '</span>, ville_param) <span class="sql-keyword">AS</span> message;
+    <span class="sql-keyword">ELSE</span>
+        <span class="sql-keyword">SELECT</span> <span class="sql-function">CONCAT</span>(<span class="sql-string">'Aucun client à '</span>, ville_param) <span class="sql-keyword">AS</span> message;
+    <span class="sql-keyword">END IF</span>;
+<span class="sql-keyword">END</span>$$
+<span class="sql-keyword">DELIMITER</span> ;</code></pre>
+                    </div>
+                </details>
+            </div>
+            
+            <div class="exercise">
+                <h2 class="exercise-title"><i class="fas fa-calculator"></i> Exercice 2 : Fonction de calcul</h2>
+                <p>Créez une fonction appelée <code>calculer_remise</code> qui :</p>
+                <ul style="padding-left: 1.5rem; margin: 1rem 0;">
+                    <li>Accepte un paramètre <code>montant_total</code> de type DECIMAL(10,2)</li>
+                    <li>Retourne le montant après remise selon ces règles :
+                        <ul style="padding-left: 1.5rem; margin: 0.5rem 0;">
+                            <li>Si montant ≥ 1000 : remise de 15%</li>
+                            <li>Si montant ≥ 500 : remise de 10%</li>
+                            <li>Si montant ≥ 100 : remise de 5%</li>
+                            <li>Sinon : pas de remise (0%)</li>
+                        </ul>
+                    </li>
+                    <li>La fonction doit être DETERMINISTIC</li>
+                </ul>
+                
+                <div class="hint">
+                    <p><i class="fas fa-lightbulb"></i> <strong>Indice :</strong> Utilisez une structure CASE pour appliquer les différents taux de remise en fonction des plages de montant.</p>
+                </div>
+                
+                <details style="margin-top: 1rem;">
+                    <summary style="background-color: var(--bg-secondary); padding: 0.75rem; border-radius: 8px; cursor: pointer;">Voir la solution</summary>
+                    <div class="code-block" style="margin-top: 0.5rem;">
+<pre><code><span class="sql-keyword">DELIMITER</span> $$
+<span class="sql-keyword">CREATE FUNCTION</span> <span class="sql-function">calculer_remise</span>(
+    montant_total <span class="sql-keyword">DECIMAL</span>(10,2)
+)
+<span class="sql-keyword">RETURNS</span> <span class="sql-keyword">DECIMAL</span>(10,2)
+<span class="sql-keyword">DETERMINISTIC</span>
+<span class="sql-keyword">BEGIN</span>
+    <span class="sql-keyword">DECLARE</span> remise <span class="sql-keyword">DECIMAL</span>(10,2);
+    
+    <span class="sql-keyword">CASE</span>
+        <span class="sql-keyword">WHEN</span> montant_total >= 1000 <span class="sql-keyword">THEN</span>
+            <span class="sql-keyword">SET</span> remise = montant_total * 0.15;
+        <span class="sql-keyword">WHEN</span> montant_total >= 500 <span class="sql-keyword">THEN</span>
+            <span class="sql-keyword">SET</span> remise = montant_total * 0.10;
+        <span class="sql-keyword">WHEN</span> montant_total >= 100 <span class="sql-keyword">THEN</span>
+            <span class="sql-keyword">SET</span> remise = montant_total * 0.05;
+        <span class="sql-keyword">ELSE</span>
+            <span class="sql-keyword">SET</span> remise = 0;
+    <span class="sql-keyword">END CASE</span>;
+    
+    <span class="sql-keyword">RETURN</span> montant_total - remise;
+<span class="sql-keyword">END</span>$$
+<span class="sql-keyword">DELIMITER</span> ;</code></pre>
+                    </div>
+                </details>
+            </div>
+            
+            <div class="exercise">
+                <h2 class="exercise-title"><i class="fas fa-sync-alt"></i> Exercice 3 : Boucle et curseur</h2>
+                <p>Créez une procédure stockée appelée <code>mettre_a_jour_solde</code> qui :</p>
+                <ul style="padding-left: 1.5rem; margin: 1rem 0;">
+                    <li>Parcourt tous les clients avec un curseur</li>
+                    <li>Pour chaque client, calcule le total de ses commandes</li>
+                    <li>Met à jour la colonne <code>solde_total</code> du client avec ce montant</li>
+                    <li>Affiche un message de synthèse à la fin</li>
+                </ul>
+                
+                <div class="hint">
+                    <p><i class="fas fa-lightbulb"></i> <strong>Indice :</strong> Vous aurez besoin de DECLARE CURSOR, OPEN, FETCH, et CLOSE. N'oubliez pas le handler pour NOT FOUND. La structure générale sera : déclaration → ouverture → boucle FETCH → traitement → fermeture.</p>
+                </div>
+                
+                <details style="margin-top: 1rem;">
+                    <summary style="background-color: var(--bg-secondary); padding: 0.75rem; border-radius: 8px; cursor: pointer;">Voir la solution</summary>
+                    <div class="code-block" style="margin-top: 0.5rem;">
+<pre><code><span class="sql-keyword">DELIMITER</span> $$
+<span class="sql-keyword">CREATE PROCEDURE</span> <span class="sql-function">mettre_a_jour_solde</span>()
+<span class="sql-keyword">BEGIN</span>
+    <span class="sql-keyword">DECLARE</span> fin <span class="sql-keyword">INT DEFAULT</span> 0;
+    <span class="sql-keyword">DECLARE</span> client_id <span class="sql-keyword">INT</span>;
+    <span class="sql-keyword">DECLARE</span> total_commandes <span class="sql-keyword">DECIMAL</span>(10,2);
+    <span class="sql-keyword">DECLARE</span> compteur <span class="sql-keyword">INT DEFAULT</span> 0;
+    
+    <span class="sql-comment">-- Déclaration du curseur</span>
+    <span class="sql-keyword">DECLARE</span> cur_clients <span class="sql-keyword">CURSOR FOR</span>
+        <span class="sql-keyword">SELECT</span> id <span class="sql-keyword">FROM</span> clients;
+    
+    <span class="sql-comment">-- Handler pour la fin du curseur</span>
+    <span class="sql-keyword">DECLARE CONTINUE HANDLER FOR NOT FOUND</span> <span class="sql-keyword">SET</span> fin = 1;
+    
+    <span class="sql-keyword">OPEN</span> cur_clients;
+    
+    boucle_clients: <span class="sql-keyword">LOOP</span>
+        <span class="sql-keyword">FETCH</span> cur_clients <span class="sql-keyword">INTO</span> client_id;
+        
+        <span class="sql-keyword">IF</span> fin = 1 <span class="sql-keyword">THEN</span>
+            <span class="sql-keyword">LEAVE</span> boucle_clients;
+        <span class="sql-keyword">END IF</span>;
+        
+        <span class="sql-comment">-- Calcul du total des commandes pour ce client</span>
+        <span class="sql-keyword">SELECT</span> <span class="sql-function">COALESCE</span>(<span class="sql-function">SUM</span>(montant), 0) <span class="sql-keyword">INTO</span> total_commandes
+        <span class="sql-keyword">FROM</span> commandes
+        <span class="sql-keyword">WHERE</span> id_client = client_id;
+        
+        <span class="sql-comment">-- Mise à jour du solde</span>
+        <span class="sql-keyword">UPDATE</span> clients
+        <span class="sql-keyword">SET</span> solde_total = total_commandes
+        <span class="sql-keyword">WHERE</span> id = client_id;
+        
+        <span class="sql-keyword">SET</span> compteur = compteur + 1;
+    <span class="sql-keyword">END LOOP</span> boucle_clients;
+    
+    <span class="sql-keyword">CLOSE</span> cur_clients;
+    
+    <span class="sql-keyword">SELECT</span> <span class="sql-function">CONCAT</span>(compteur, <span class="sql-string">' clients mis à jour'</span>) <span class="sql-keyword">AS</span> resultat;
+<span class="sql-keyword">END</span>$$
+<span class="sql-keyword">DELIMITER</span> ;</code></pre>
+                    </div>
+                </details>
+            </div>
+            
+            <div class="card" style="margin-top: 2rem; background: linear-gradient(135deg, var(--bg-highlight), #8b5cf6); color: white;">
+                <h2 class="card-title"><i class="fas fa-trophy"></i> Félicitations !</h2>
+                <p>Vous avez complété cette présentation interactive sur MySQL procédural. Vous devriez maintenant être capable de :</p>
+                <ul style="padding-left: 1.5rem; margin: 1rem 0;">
+                    <li>Comprendre la différence entre SQL standard et SQL procédural</li>
+                    <li>Créer et utiliser des procédures stockées, fonctions, déclencheurs et événements</li>
+                    <li>Déclarer et manipuler des variables dans MySQL</li>
+                    <li>Utiliser les structures de contrôle (IF/ELSE, CASE, boucles)</li>
+                    <li>Résoudre des problèmes réels avec la programmation procédurale MySQL</li>
+                </ul>
+                <p style="margin-top: 1rem; font-style: italic;">La pratique régulière est la clé de la maîtrise. Continuez à expérimenter avec vos propres bases de données !</p>
+            </div>
+        </section>
+        
+        <footer class="footer">
+            <p>Présentation créée par Abdelghafour GHOUATI - Youness NAMISSI | Basée sur le curriculum OFPPT Développement Digital Full Stack</p>
+            <p style="margin-top: 0.5rem; font-size: 0.8rem;">© 2026 - Tous droits réservés | Pédagogie interactive</p>
+        </footer>
+    </main>
+
+    <!-- Indicateur de progression -->
+    <div class="progress-indicator" id="progressIndicator">
+        <a href="#recap" class="progress-dot active" data-section="recap"></a>
+        <a href="#intro" class="progress-dot" data-section="intro"></a>
+        <a href="#programs" class="progress-dot" data-section="programs"></a>
+        <a href="#instructions" class="progress-dot" data-section="instructions"></a>
+        <a href="#control" class="progress-dot" data-section="control"></a>
+        <a href="#exercises" class="progress-dot" data-section="exercises"></a>
+    </div>
+
+    <!-- Bouton thème -->
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+    </div>
+
+    <script>
+        // Navigation interactive
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const progressDots = document.querySelectorAll('.progress-dot');
+            const sections = document.querySelectorAll('.section');
+            const copyButtons = document.querySelectorAll('.copy-btn');
+            const themeToggle = document.getElementById('themeToggle');
+            
+            // Toggle du menu mobile
+            menuToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('active');
+                mainContent.classList.toggle('shifted');
+                
+                // Changer l'icône
+                const icon = menuToggle.querySelector('i');
+                if (sidebar.classList.contains('active')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                } else {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            });
+            
+            // Fonction pour afficher une section spécifique
+            function showSection(sectionId) {
+                // Masquer toutes les sections
+                sections.forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Afficher la section demandée
+                const targetSection = document.getElementById(sectionId);
+                if (targetSection) {
+                    targetSection.classList.add('active');
+                }
+                
+                // Mettre à jour la navigation active
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${sectionId}`) {
+                        link.classList.add('active');
+                    }
+                });
+                
+                // Mettre à jour les points de progression
+                progressDots.forEach(dot => {
+                    dot.classList.remove('active');
+                    if (dot.getAttribute('href') === `#${sectionId}`) {
+                        dot.classList.add('active');
+                    }
+                });
+                
+                // Fermer le menu mobile si ouvert
+                if (window.innerWidth < 992) {
+                    sidebar.classList.remove('active');
+                    mainContent.classList.remove('shifted');
+                    menuToggle.querySelector('i').classList.remove('fa-times');
+                    menuToggle.querySelector('i').classList.add('fa-bars');
+                }
+            }
+            
+            // Navigation par liens
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    showSection(targetId);
+                    
+                    // Défilement vers le haut de la section
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+            
+            // Navigation par points de progression
+            progressDots.forEach(dot => {
+                dot.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    showSection(targetId);
+                    
+                    // Défilement vers le haut de la section
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+            
+            // Fonction de copie pour les boutons de code
+            copyButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const codeBlock = this.closest('.code-block').querySelector('pre code');
+                    const textToCopy = codeBlock.textContent;
+                    
+                    navigator.clipboard.writeText(textToCopy).then(() => {
+                        // Animation de confirmation
+                        const originalText = this.textContent;
+                        this.textContent = 'Copié !';
+                        this.style.backgroundColor = '#10b981';
+                        
+                        setTimeout(() => {
+                            this.textContent = originalText;
+                            this.style.backgroundColor = '';
+                        }, 2000);
+                    });
+                });
+            });
+            
+            // Toggle thème sombre/clair
+// Toggle thème sombre/clair
+        themeToggle.addEventListener('click', function() {
+            const icon = this.querySelector('i');
+            
+            if (icon.classList.contains('fa-moon')) {
+                // Passer en mode clair
+                document.documentElement.style.setProperty('--bg-primary', '#f8fafc');
+                document.documentElement.style.setProperty('--bg-secondary', '#e2e8f0');
+                document.documentElement.style.setProperty('--bg-card', '#ffffff');
+                document.documentElement.style.setProperty('--text-primary', '#1e293b');
+                document.documentElement.style.setProperty('--text-secondary', '#475569');
+                document.documentElement.style.setProperty('--text-accent', '#3b82f6');
+                document.documentElement.style.setProperty('--border-color', '#cbd5e1');
+                document.documentElement.style.setProperty('--shadow', '0 10px 15px -3px rgba(0, 0, 0, 0.1)');
+                
+                // Code block colors for light mode
+                document.documentElement.style.setProperty('--code-bg', '#e2e8f0');
+                document.documentElement.style.setProperty('--code-keyword', '#db2777');
+                document.documentElement.style.setProperty('--code-function', '#2563eb');
+                document.documentElement.style.setProperty('--code-string', '#059669');
+                document.documentElement.style.setProperty('--code-comment', '#64748b');
+                
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                // Revenir en mode sombre
+                document.documentElement.style.setProperty('--bg-primary', '#0f172a');
+                document.documentElement.style.setProperty('--bg-secondary', '#1e293b');
+                document.documentElement.style.setProperty('--bg-card', '#334155');
+                document.documentElement.style.setProperty('--text-primary', '#f1f5f9');
+                document.documentElement.style.setProperty('--text-secondary', '#cbd5e1');
+                document.documentElement.style.setProperty('--text-accent', '#60a5fa');
+                document.documentElement.style.setProperty('--border-color', '#475569');
+                document.documentElement.style.setProperty('--shadow', '0 10px 15px -3px rgba(0, 0, 0, 0.3)');
+                
+                // Code block colors for dark mode
+                document.documentElement.style.setProperty('--code-bg', '#1a202c');
+                document.documentElement.style.setProperty('--code-keyword', '#f472b6');
+                document.documentElement.style.setProperty('--code-function', '#60a5fa');
+                document.documentElement.style.setProperty('--code-string', '#34d399');
+                document.documentElement.style.setProperty('--code-comment', '#94a3b8');
+                
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        });
+            
+            // Initialiser avec la première section (Rappel SQL)
+            showSection('recap');
+        });
+    </script>
+</body>
+</html>
