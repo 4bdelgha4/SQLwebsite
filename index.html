@@ -591,6 +591,89 @@
             align-items: center;
             gap: 0.5rem;
         }
+
+        /* Nouveaux styles pour la protection des solutions */
+        .code-access {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-left: 4px solid var(--bg-highlight);
+        }
+
+        .code-access p {
+            margin-bottom: 1rem;
+            color: var(--text-accent);
+            font-weight: 500;
+        }
+
+        .code-input-container {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .code-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.75rem 1rem;
+            background-color: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: 'Roboto Mono', monospace;
+            transition: var(--transition);
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: var(--bg-highlight);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .verify-btn {
+            padding: 0.75rem 1.5rem;
+            background-color: var(--bg-highlight);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .verify-btn:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .error-message {
+            color: var(--error);
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .solution-container {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .success-message {
+            color: var(--success);
+            margin: 1rem 0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
     </style>
 </head>
 <body>
@@ -651,7 +734,7 @@
     <main class="main-content" id="mainContent">
         <!-- Section de rappel SQL -->
         <section id="recap" class="section active">
-<h1 class="section-title">Rappel des Concepts SQL</h1>
+            <h1 class="section-title">Rappel des Concepts SQL</h1>
             <p class="section-subtitle">Fondamentaux essentiels avant d'aborder MySQL Procédural</p>
             
             <div class="sql-recap-section">
@@ -931,7 +1014,7 @@
                     <td style="padding: 10px;"><span class="sql-keyword">OUT</span></td>
                     <td style="padding: 10px;">Sortie</td>
                     <td style="padding: 10px;"><code>total_clients INT</code></td>
-                    <td style="padding: 10px;">Retourne des résultats à l’appelant</td>
+                    <td style="padding: 10px;">Retourne des résultats à l'appelant</td>
                 </tr>
                 <tr>
                     <td style="padding: 10px;"><span class="sql-keyword">INOUT</span></td>
@@ -972,7 +1055,7 @@
     </div>
 
     <div style="margin-top: 1rem; padding: 1rem; background-color: rgba(59, 130, 246, 0.1); border-radius: 8px;">
-        <p style="margin-bottom: 0.5 gold; font-weight: bold;"><i class="fas fa-star" style="margin-right: 5px;"></i> Avantages des procédures :</p>
+        <p style="margin-bottom: 0.5rem; font-weight: bold;"><i class="fas fa-star" style="margin-right: 5px;"></i> Avantages des procédures :</p>
         <ul style="list-style: none; padding-left: 0; font-size: 0.9rem; line-height: 1.6;">
             <li>✅ Centralisent la logique métier complexe</li>
             <li>✅ Réutilisables dans plusieurs applications</li>
@@ -1443,9 +1526,26 @@
                     <p><i class="fas fa-lightbulb"></i> <strong>Indice :</strong> Utilisez DECLARE pour une variable de comptage, SELECT...INTO pour stocker le résultat du COUNT, et IF/ELSE pour gérer les deux cas.</p>
                 </div>
                 
-                <details style="margin-top: 1rem;">
-                    <summary style="background-color: var(--bg-secondary); padding: 0.75rem; border-radius: 8px; cursor: pointer;">Voir la solution</summary>
-                    <div class="code-block" style="margin-top: 0.5rem;">
+                <!-- Zone de protection par code -->
+                <div class="code-access">
+                    <p><i class="fas fa-lock"></i> Pour voir la solution, entrez le code d'accès :</p>
+                    <div class="code-input-container">
+                        <input type="password" class="code-input" placeholder="Entrez le code d'accès" id="codeInput1">
+                        <button class="verify-btn" onclick="verifyCode(1)">Vérifier le code</button>
+                    </div>
+                    <div class="error-message" id="error1">Code incorrect. Essayez à nouveau.</div>
+                </div>
+                
+                <!-- Solution cachée -->
+                <div class="solution-container" id="solution1">
+                    <div class="success-message">
+                        <i class="fas fa-check-circle"></i> Code vérifié ! Voici la solution :
+                    </div>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Solution Exercice 1</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
 <pre><code><span class="sql-keyword">DELIMITER</span> $$
 <span class="sql-keyword">CREATE PROCEDURE</span> <span class="sql-function">compter_clients_ville</span>(
     <span class="sql-keyword">IN</span> ville_param <span class="sql-keyword">VARCHAR</span>(50)
@@ -1466,7 +1566,7 @@
 <span class="sql-keyword">END</span>$$
 <span class="sql-keyword">DELIMITER</span> ;</code></pre>
                     </div>
-                </details>
+                </div>
             </div>
             
             <div class="exercise">
@@ -1489,9 +1589,26 @@
                     <p><i class="fas fa-lightbulb"></i> <strong>Indice :</strong> Utilisez une structure CASE pour appliquer les différents taux de remise en fonction des plages de montant.</p>
                 </div>
                 
-                <details style="margin-top: 1rem;">
-                    <summary style="background-color: var(--bg-secondary); padding: 0.75rem; border-radius: 8px; cursor: pointer;">Voir la solution</summary>
-                    <div class="code-block" style="margin-top: 0.5rem;">
+                <!-- Zone de protection par code -->
+                <div class="code-access">
+                    <p><i class="fas fa-lock"></i> Pour voir la solution, entrez le code d'accès :</p>
+                    <div class="code-input-container">
+                        <input type="password" class="code-input" placeholder="Entrez le code d'accès" id="codeInput2">
+                        <button class="verify-btn" onclick="verifyCode(2)">Vérifier le code</button>
+                    </div>
+                    <div class="error-message" id="error2">Code incorrect. Essayez à nouveau.</div>
+                </div>
+                
+                <!-- Solution cachée -->
+                <div class="solution-container" id="solution2">
+                    <div class="success-message">
+                        <i class="fas fa-check-circle"></i> Code vérifié ! Voici la solution :
+                    </div>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Solution Exercice 2</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
 <pre><code><span class="sql-keyword">DELIMITER</span> $$
 <span class="sql-keyword">CREATE FUNCTION</span> <span class="sql-function">calculer_remise</span>(
     montant_total <span class="sql-keyword">DECIMAL</span>(10,2)
@@ -1516,7 +1633,7 @@
 <span class="sql-keyword">END</span>$$
 <span class="sql-keyword">DELIMITER</span> ;</code></pre>
                     </div>
-                </details>
+                </div>
             </div>
             
             <div class="exercise">
@@ -1533,9 +1650,26 @@
                     <p><i class="fas fa-lightbulb"></i> <strong>Indice :</strong> Vous aurez besoin de DECLARE CURSOR, OPEN, FETCH, et CLOSE. N'oubliez pas le handler pour NOT FOUND. La structure générale sera : déclaration → ouverture → boucle FETCH → traitement → fermeture.</p>
                 </div>
                 
-                <details style="margin-top: 1rem;">
-                    <summary style="background-color: var(--bg-secondary); padding: 0.75rem; border-radius: 8px; cursor: pointer;">Voir la solution</summary>
-                    <div class="code-block" style="margin-top: 0.5rem;">
+                <!-- Zone de protection par code -->
+                <div class="code-access">
+                    <p><i class="fas fa-lock"></i> Pour voir la solution, entrez le code d'accès :</p>
+                    <div class="code-input-container">
+                        <input type="password" class="code-input" placeholder="Entrez le code d'accès" id="codeInput3">
+                        <button class="verify-btn" onclick="verifyCode(3)">Vérifier le code</button>
+                    </div>
+                    <div class="error-message" id="error3">Code incorrect. Essayez à nouveau.</div>
+                </div>
+                
+                <!-- Solution cachée -->
+                <div class="solution-container" id="solution3">
+                    <div class="success-message">
+                        <i class="fas fa-check-circle"></i> Code vérifié ! Voici la solution :
+                    </div>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Solution Exercice 3</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
 <pre><code><span class="sql-keyword">DELIMITER</span> $$
 <span class="sql-keyword">CREATE PROCEDURE</span> <span class="sql-function">mettre_a_jour_solde</span>()
 <span class="sql-keyword">BEGIN</span>
@@ -1579,7 +1713,7 @@
 <span class="sql-keyword">END</span>$$
 <span class="sql-keyword">DELIMITER</span> ;</code></pre>
                     </div>
-                </details>
+                </div>
             </div>
             
             <div class="card" style="margin-top: 2rem; background: linear-gradient(135deg, var(--bg-highlight), #8b5cf6); color: white;">
@@ -1728,55 +1862,105 @@
             });
             
             // Toggle thème sombre/clair
-// Toggle thème sombre/clair
-        themeToggle.addEventListener('click', function() {
-            const icon = this.querySelector('i');
-            
-            if (icon.classList.contains('fa-moon')) {
-                // Passer en mode clair
-                document.documentElement.style.setProperty('--bg-primary', '#f8fafc');
-                document.documentElement.style.setProperty('--bg-secondary', '#e2e8f0');
-                document.documentElement.style.setProperty('--bg-card', '#ffffff');
-                document.documentElement.style.setProperty('--text-primary', '#1e293b');
-                document.documentElement.style.setProperty('--text-secondary', '#475569');
-                document.documentElement.style.setProperty('--text-accent', '#3b82f6');
-                document.documentElement.style.setProperty('--border-color', '#cbd5e1');
-                document.documentElement.style.setProperty('--shadow', '0 10px 15px -3px rgba(0, 0, 0, 0.1)');
+            themeToggle.addEventListener('click', function() {
+                const icon = this.querySelector('i');
                 
-                // Code block colors for light mode
-                document.documentElement.style.setProperty('--code-bg', '#e2e8f0');
-                document.documentElement.style.setProperty('--code-keyword', '#db2777');
-                document.documentElement.style.setProperty('--code-function', '#2563eb');
-                document.documentElement.style.setProperty('--code-string', '#059669');
-                document.documentElement.style.setProperty('--code-comment', '#64748b');
-                
-                icon.classList.remove('fa-moon');
-                icon.classList.add('fa-sun');
-            } else {
-                // Revenir en mode sombre
-                document.documentElement.style.setProperty('--bg-primary', '#0f172a');
-                document.documentElement.style.setProperty('--bg-secondary', '#1e293b');
-                document.documentElement.style.setProperty('--bg-card', '#334155');
-                document.documentElement.style.setProperty('--text-primary', '#f1f5f9');
-                document.documentElement.style.setProperty('--text-secondary', '#cbd5e1');
-                document.documentElement.style.setProperty('--text-accent', '#60a5fa');
-                document.documentElement.style.setProperty('--border-color', '#475569');
-                document.documentElement.style.setProperty('--shadow', '0 10px 15px -3px rgba(0, 0, 0, 0.3)');
-                
-                // Code block colors for dark mode
-                document.documentElement.style.setProperty('--code-bg', '#1a202c');
-                document.documentElement.style.setProperty('--code-keyword', '#f472b6');
-                document.documentElement.style.setProperty('--code-function', '#60a5fa');
-                document.documentElement.style.setProperty('--code-string', '#34d399');
-                document.documentElement.style.setProperty('--code-comment', '#94a3b8');
-                
-                icon.classList.remove('fa-sun');
-                icon.classList.add('fa-moon');
-            }
-        });
+                if (icon.classList.contains('fa-moon')) {
+                    // Passer en mode clair
+                    document.documentElement.style.setProperty('--bg-primary', '#f8fafc');
+                    document.documentElement.style.setProperty('--bg-secondary', '#e2e8f0');
+                    document.documentElement.style.setProperty('--bg-card', '#ffffff');
+                    document.documentElement.style.setProperty('--text-primary', '#1e293b');
+                    document.documentElement.style.setProperty('--text-secondary', '#475569');
+                    document.documentElement.style.setProperty('--text-accent', '#3b82f6');
+                    document.documentElement.style.setProperty('--border-color', '#cbd5e1');
+                    document.documentElement.style.setProperty('--shadow', '0 10px 15px -3px rgba(0, 0, 0, 0.1)');
+                    
+                    // Code block colors for light mode
+                    document.documentElement.style.setProperty('--code-bg', '#e2e8f0');
+                    document.documentElement.style.setProperty('--code-keyword', '#db2777');
+                    document.documentElement.style.setProperty('--code-function', '#2563eb');
+                    document.documentElement.style.setProperty('--code-string', '#059669');
+                    document.documentElement.style.setProperty('--code-comment', '#64748b');
+                    
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                } else {
+                    // Revenir en mode sombre
+                    document.documentElement.style.setProperty('--bg-primary', '#0f172a');
+                    document.documentElement.style.setProperty('--bg-secondary', '#1e293b');
+                    document.documentElement.style.setProperty('--bg-card', '#334155');
+                    document.documentElement.style.setProperty('--text-primary', '#f1f5f9');
+                    document.documentElement.style.setProperty('--text-secondary', '#cbd5e1');
+                    document.documentElement.style.setProperty('--text-accent', '#60a5fa');
+                    document.documentElement.style.setProperty('--border-color', '#475569');
+                    document.documentElement.style.setProperty('--shadow', '0 10px 15px -3px rgba(0, 0, 0, 0.3)');
+                    
+                    // Code block colors for dark mode
+                    document.documentElement.style.setProperty('--code-bg', '#1a202c');
+                    document.documentElement.style.setProperty('--code-keyword', '#f472b6');
+                    document.documentElement.style.setProperty('--code-function', '#60a5fa');
+                    document.documentElement.style.setProperty('--code-string', '#34d399');
+                    document.documentElement.style.setProperty('--code-comment', '#94a3b8');
+                    
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                }
+            });
             
             // Initialiser avec la première section (Rappel SQL)
             showSection('recap');
+        });
+        
+        // Fonction pour vérifier le code d'accès
+        function verifyCode(exerciseNumber) {
+            const input = document.getElementById(`codeInput${exerciseNumber}`);
+            const error = document.getElementById(`error${exerciseNumber}`);
+            const solution = document.getElementById(`solution${exerciseNumber}`);
+            const codeAccess = input.closest('.code-access');
+            
+            // Code correct : OFPPT2026
+            if (input.value === 'OFPPT2026') {
+                // Afficher la solution
+                solution.style.display = 'block';
+                // Cacher la zone de saisie du code
+                codeAccess.style.display = 'none';
+                // Stocker dans le localStorage pour qu'elle reste visible
+                localStorage.setItem(`exercise${exerciseNumber}_unlocked`, 'true');
+            } else {
+                // Afficher l'erreur
+                error.style.display = 'block';
+                input.style.borderColor = 'var(--error)';
+                // Effacer le champ après une courte pause
+                setTimeout(() => {
+                    input.value = '';
+                    input.style.borderColor = 'var(--border-color)';
+                }, 1000);
+            }
+        }
+        
+        // Vérifier si les solutions ont déjà été débloquées
+        document.addEventListener('DOMContentLoaded', function() {
+            for (let i = 1; i <= 3; i++) {
+                if (localStorage.getItem(`exercise${i}_unlocked`) === 'true') {
+                    const solution = document.getElementById(`solution${i}`);
+                    const codeAccess = document.querySelector(`#codeInput${i}`)?.closest('.code-access');
+                    if (solution && codeAccess) {
+                        solution.style.display = 'block';
+                        codeAccess.style.display = 'none';
+                    }
+                }
+            }
+            
+            // Permettre d'utiliser la touche Entrée pour valider
+            document.querySelectorAll('.code-input').forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        const exerciseNumber = this.id.replace('codeInput', '');
+                        verifyCode(exerciseNumber);
+                    }
+                });
+            });
         });
     </script>
 </body>
