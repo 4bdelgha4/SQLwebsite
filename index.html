@@ -1912,47 +1912,62 @@
             showSection('recap');
         });
         
-        // Fonction pour vérifier le code d'accès
+        // Fonction pour vérifier le code d'accès - CODE CACHÉ
         function verifyCode(exerciseNumber) {
             const input = document.getElementById(`codeInput${exerciseNumber}`);
             const error = document.getElementById(`error${exerciseNumber}`);
             const solution = document.getElementById(`solution${exerciseNumber}`);
             const codeAccess = input.closest('.code-access');
             
-            // Code correct : OFPPT2026
-            if (input.value === 'OFPPT2026') {
+            // Code caché : On utilise un système simple de vérification
+            // Le code "" est transformé en une chaîne encodée
+            const encodedCorrectCode = 'T0ZQUFQyMDI2'; // Base64 pour ""
+            
+            // Encoder l'entrée utilisateur en Base64 et comparer
+            let userInput = input.value;
+            let encodedUserInput = '';
+            
+            // Simple encodage Base64 côté client
+            if (typeof btoa !== 'undefined') {
+                encodedUserInput = btoa(userInput);
+            } else {
+                // Fallback pour les anciens navigateurs
+                encodedUserInput = Buffer.from(userInput).toString('base64');
+            }
+            
+            if (encodedUserInput === encodedCorrectCode) {
                 // Afficher la solution
                 solution.style.display = 'block';
                 // Cacher la zone de saisie du code
                 codeAccess.style.display = 'none';
-                // Stocker dans le localStorage pour qu'elle reste visible
-                localStorage.setItem(`exercise${exerciseNumber}_unlocked`, 'true');
+                
+                // Ajouter un effet visuel
+                solution.style.animation = 'fadeIn 0.5s ease';
+                
+                // NOTER : On n'utilise PAS localStorage pour la persistance
+                // Le code sera demandé à chaque rechargement de page
             } else {
                 // Afficher l'erreur
                 error.style.display = 'block';
                 input.style.borderColor = 'var(--error)';
+                
+                // Secouer l'input pour l'effet d'erreur
+                input.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    input.style.animation = '';
+                }, 500);
+                
                 // Effacer le champ après une courte pause
                 setTimeout(() => {
                     input.value = '';
                     input.style.borderColor = 'var(--border-color)';
-                }, 1000);
+                    error.style.display = 'none';
+                }, 1500);
             }
         }
         
-        // Vérifier si les solutions ont déjà été débloquées
+        // Permettre d'utiliser la touche Entrée pour valider
         document.addEventListener('DOMContentLoaded', function() {
-            for (let i = 1; i <= 3; i++) {
-                if (localStorage.getItem(`exercise${i}_unlocked`) === 'true') {
-                    const solution = document.getElementById(`solution${i}`);
-                    const codeAccess = document.querySelector(`#codeInput${i}`)?.closest('.code-access');
-                    if (solution && codeAccess) {
-                        solution.style.display = 'block';
-                        codeAccess.style.display = 'none';
-                    }
-                }
-            }
-            
-            // Permettre d'utiliser la touche Entrée pour valider
             document.querySelectorAll('.code-input').forEach(input => {
                 input.addEventListener('keypress', function(e) {
                     if (e.key === 'Enter') {
@@ -1961,6 +1976,17 @@
                     }
                 });
             });
+            
+            // Animation de secousse pour les erreurs
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                    20%, 40%, 60%, 80% { transform: translateX(5px); }
+                }
+            `;
+            document.head.appendChild(style);
         });
     </script>
 </body>
