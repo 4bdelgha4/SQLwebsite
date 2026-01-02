@@ -651,11 +651,10 @@
     <main class="main-content" id="mainContent">
         <!-- Section de rappel SQL -->
         <section id="recap" class="section active">
-            <h1 class="section-title">Rappel des Concepts SQL</h1>
+<h1 class="section-title">Rappel des Concepts SQL</h1>
             <p class="section-subtitle">Fondamentaux essentiels avant d'aborder MySQL Procédural</p>
             
             <div class="sql-recap-section">
-                <!-- 1. DDL - Définition de Données -->
                 <div class="sql-category">
                     <h2 class="sql-category-title"><i class="fas fa-database"></i> 1. DDL - Définition de Données</h2>
                     <div class="definition-box">
@@ -663,223 +662,145 @@
                             <i class="fas fa-info-circle"></i>
                             <span>Définition</span>
                         </div>
-                        <p>Commandes pour créer, modifier ou supprimer la structure de la base de données</p>
+                        <p>Commandes pour créer, modifier ou supprimer la structure de la base de données (Schéma).</p>
                     </div>
                     
                     <div class="code-block">
                         <div class="code-header">
-                            <span>Base de données</span>
+                            <span>Base de données & Tables</span>
                             <button class="copy-btn">Copier</button>
                         </div>
-<pre><code><span class="sql-comment">-- Création d'une base de données</span>
+<pre><code><span class="sql-comment">-- Gestion DB</span>
 <span class="sql-keyword">CREATE DATABASE</span> eshop_app_db;
+<span class="sql-keyword">DROP DATABASE</span> eshop_app_db;
 
-<span class="sql-comment">-- Suppression d'une base de données</span>
-<span class="sql-keyword">DROP DATABASE</span> eshop_app_db;</code></pre>
-                        <div class="definition-box" style="margin-top: 1rem;">
-                            <div class="definition-title">
-                                <i class="fas fa-lightbulb"></i>
-                                <span>Définition</span>
-                            </div>
-                            <p><strong>CREATE</strong> crée une nouvelle base de données, <strong>DROP</strong> la supprime complètement</p>
-                        </div>
-                    </div>
-                    
-                    <div class="code-block">
-                        <div class="code-header">
-                            <span>Table</span>
-                            <button class="copy-btn">Copier</button>
-                        </div>
-<pre><code><span class="sql-keyword">CREATE TABLE</span> clients (
+<span class="sql-comment">-- Création de table avec contraintes</span>
+<span class="sql-keyword">CREATE TABLE</span> clients (
     id <span class="sql-keyword">INT NOT NULL AUTO_INCREMENT</span>,
     nom <span class="sql-keyword">CHAR</span>(50) <span class="sql-keyword">NOT NULL</span>,
     prenom <span class="sql-keyword">CHAR</span>(40),
     date_naissance <span class="sql-keyword">DATE</span>,
     adresse <span class="sql-keyword">VARCHAR</span>(50) <span class="sql-keyword">DEFAULT</span> <span class="sql-string">'Agadir'</span>,
     <span class="sql-keyword">PRIMARY KEY</span> (id)
-) <span class="sql-keyword">ENGINE</span> = InnoDB;</code></pre>
-                        <div class="definition-box" style="margin-top: 1rem;">
-                            <div class="definition-title">
-                                <i class="fas fa-lightbulb"></i>
-                                <span>Définition</span>
-                            </div>
-                            <p>Crée une structure de table avec des colonnes, leurs types et contraintes</p>
-                        </div>
+)
                     </div>
                     
                     <div class="code-block">
                         <div class="code-header">
-                            <span>Modification de table</span>
+                            <span>Modification (ALTER)</span>
                             <button class="copy-btn">Copier</button>
                         </div>
-<pre><code><span class="sql-comment">-- Ajouter une colonne</span>
+<pre><code><span class="sql-comment">-- Évolutions de structure</span>
 <span class="sql-keyword">ALTER TABLE</span> clients <span class="sql-keyword">ADD</span> Email <span class="sql-keyword">varchar</span>(255);
-
-<span class="sql-comment">-- Supprimer une colonne</span>
-<span class="sql-keyword">ALTER TABLE</span> clients <span class="sql-keyword">DROP COLUMN</span> Email;
-
-<span class="sql-comment">-- Modifier le type d'une colonne</span>
-<span class="sql-keyword">ALTER TABLE</span> clients <span class="sql-keyword">MODIFY COLUMN</span> date_naissance <span class="sql-keyword">int</span>;</code></pre>
-                        <div class="definition-box" style="margin-top: 1rem;">
-                            <div class="definition-title">
-                                <i class="fas fa-lightbulb"></i>
-                                <span>Définition</span>
-                            </div>
-                            <p>Permet d'ajouter, supprimer ou modifier des colonnes dans une table existante</p>
-                        </div>
+<span class="sql-keyword">ALTER TABLE</span> clients <span class="sql-keyword">MODIFY COLUMN</span> date_naissance <span class="sql-keyword">DATETIME</span>;
+<span class="sql-keyword">ALTER TABLE</span> clients <span class="sql-keyword">DROP COLUMN</span> Email;</code></pre>
                     </div>
                 </div>
                 
-                <!-- 2. DML - Manipulation de Données -->
                 <div class="sql-category">
                     <h2 class="sql-category-title"><i class="fas fa-edit"></i> 2. DML - Manipulation de Données</h2>
-                    <div class="definition-box">
-                        <div class="definition-title">
-                            <i class="fas fa-info-circle"></i>
-                            <span>Définition</span>
-                        </div>
-                        <p>Commandes pour ajouter, modifier ou supprimer des données dans les tables</p>
-                    </div>
-                    
                     <div class="code-block">
                         <div class="code-header">
-                            <span>INSERT - Insertion de données</span>
+                            <span>INSERT, UPDATE, DELETE</span>
                             <button class="copy-btn">Copier</button>
                         </div>
-<pre><code><span class="sql-keyword">INSERT INTO</span> clients(nom, prenom, date_naissance, adresse)
-<span class="sql-keyword">VALUES</span>(<span class="sql-string">"alami"</span>, <span class="sql-string">"said"</span>, <span class="sql-string">"1980-5-22"</span>, <span class="sql-string">"casa"</span>);</code></pre>
-                        <div class="definition-box" style="margin-top: 1rem;">
-                            <div class="definition-title">
-                                <i class="fas fa-lightbulb"></i>
-                                <span>Définition</span>
-                            </div>
-                            <p>Insère de nouvelles lignes (enregistrements) dans une table</p>
-                        </div>
-                    </div>
-                    
-                    <div class="code-block">
-                        <div class="code-header">
-                            <span>UPDATE - Modification de données</span>
-                            <button class="copy-btn">Copier</button>
-                        </div>
-<pre><code><span class="sql-keyword">UPDATE</span> clients
-<span class="sql-keyword">SET</span> nom=<span class="sql-string">'Fadani'</span>, adresse=<span class="sql-string">"Rabat"</span>
-<span class="sql-keyword">WHERE</span> id=2;</code></pre>
-                        <div class="definition-box" style="margin-top: 1rem;">
-                            <div class="definition-title">
-                                <i class="fas fa-lightbulb"></i>
-                                <span>Définition</span>
-                            </div>
-                            <p>Modifie les données existantes dans une ou plusieurs lignes</p>
-                        </div>
-                    </div>
-                    
-                    <div class="code-block">
-                        <div class="code-header">
-                            <span>DELETE - Suppression de données</span>
-                            <button class="copy-btn">Copier</button>
-                        </div>
-<pre><code><span class="sql-keyword">DELETE FROM</span> clients <span class="sql-keyword">WHERE</span> id=3;</code></pre>
-                        <div class="definition-box" style="margin-top: 1rem;">
-                            <div class="definition-title">
-                                <i class="fas fa-lightbulb"></i>
-                                <span>Définition</span>
-                            </div>
-                            <p>Supprime des lignes d'une table selon une condition</p>
-                        </div>
+<pre><code><span class="sql-comment">-- Ajouter</span>
+<span class="sql-keyword">INSERT INTO</span> clients(nom, prenom, adresse) <span class="sql-keyword">VALUES</span>(<span class="sql-string">"Alami"</span>, <span class="sql-string">"Said"</span>, <span class="sql-string">"Casa"</span>);
+
+<span class="sql-comment">-- Modifier</span>
+<span class="sql-keyword">UPDATE</span> clients <span class="sql-keyword">SET</span> nom=<span class="sql-string">'Fadani'</span> <span class="sql-keyword">WHERE</span> id=2;
+
+<span class="sql-comment">-- Supprimer</span>
+<span class="sql-keyword">DELETE FROM</span> clients <span class="sql-keyword">WHERE</span> id=3;</code></pre>
                     </div>
                 </div>
                 
-                <!-- 3. SELECT - Interrogation -->
                 <div class="sql-category">
                     <h2 class="sql-category-title"><i class="fas fa-search"></i> 3. SELECT - Interrogation</h2>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Requêtes & Jointures</span>
+                            <button class="copy-btn">Copier</button>
+                        </div>
+<pre><code><span class="sql-comment">-- Filtrage simple</span>
+<span class="sql-keyword">SELECT</span> nom, prenom <span class="sql-keyword">FROM</span> clients <span class="sql-keyword">WHERE</span> adresse=<span class="sql-string">'Agadir'</span>;
+
+<span class="sql-comment">-- Jointure Interne (Inner Join)</span>
+<span class="sql-keyword">SELECT</span> p.designation, c.nom_cat
+<span class="sql-keyword">FROM</span> produit p
+<span class="sql-keyword">INNER JOIN</span> categorie c <span class="sql-keyword">ON</span> p.id_cat = c.id;</code></pre>
+                    </div>
+                </div>
+
+                <div class="sql-category">
+                    <h2 class="sql-category-title"><i class="fas fa-shield-alt"></i> 4. DCL - Contrôle des Données</h2>
                     <div class="definition-box">
-                        <div class="definition-title">
-                            <i class="fas fa-info-circle"></i>
-                            <span>Définition</span>
-                        </div>
-                        <p>Commande pour récupérer et afficher des données depuis une ou plusieurs tables</p>
+                        <p>Gestion des utilisateurs, des rôles et des permissions d'accès.</p>
                     </div>
-                    
                     <div class="code-block">
                         <div class="code-header">
-                            <span>Requête simple</span>
+                            <span>Utilisateurs & Privilèges</span>
                             <button class="copy-btn">Copier</button>
                         </div>
-<pre><code><span class="sql-keyword">SELECT</span> nom, prenom, adresse
-<span class="sql-keyword">FROM</span> clients
-<span class="sql-keyword">WHERE</span> adresse=<span class="sql-string">'Agadir'</span>;</code></pre>
-                        <div class="definition-box" style="margin-top: 1rem;">
-                            <div class="definition-title">
-                                <i class="fas fa-lightbulb"></i>
-                                <span>Définition</span>
-                            </div>
-                            <p>Récupère des colonnes spécifiques avec une condition de filtrage</p>
-                        </div>
-                    </div>
-                    
-                    <div class="code-block">
-                        <div class="code-header">
-                            <span>Requête avec jointure</span>
-                            <button class="copy-btn">Copier</button>
-                        </div>
-<pre><code><span class="sql-keyword">SELECT</span> produit.designation, categorie.nom_cat
-<span class="sql-keyword">FROM</span> produit
-<span class="sql-keyword">INNER JOIN</span> categorie <span class="sql-keyword">ON</span> produit.id_cat = categorie.id;</code></pre>
-                        <div class="definition-box" style="margin-top: 1rem;">
-                            <div class="definition-title">
-                                <i class="fas fa-lightbulb"></i>
-                                <span>Définition</span>
-                            </div>
-                            <p>Combine des données de plusieurs tables liées par une relation</p>
-                        </div>
+<pre><code><span class="sql-comment">-- Créer un utilisateur</span>
+<span class="sql-keyword">CREATE USER</span> <span class="sql-string">'dev_user'</span>@<span class="sql-string">'localhost'</span> <span class="sql-keyword">IDENTIFIED BY</span> <span class="sql-string">'pass123'</span>;
+
+<span class="sql-comment">-- Accorder des droits</span>
+<span class="sql-keyword">GRANT SELECT, INSERT ON</span> eshop_app_db.* <span class="sql-keyword">TO</span> <span class="sql-string">'dev_user'</span>@<span class="sql-string">'localhost'</span>;
+
+<span class="sql-comment">-- Gestion des Rôles (Nouveauté MySQL 8.0)</span>
+<span class="sql-keyword">CREATE ROLE</span> <span class="sql-string">'web_developer'</span>;
+<span class="sql-keyword">GRANT ALL ON</span> eshop_app_db.* <span class="sql-keyword">TO</span> <span class="sql-string">'web_developer'</span>;
+<span class="sql-keyword">GRANT</span> <span class="sql-string">'web_developer'</span> <span class="sql-keyword">TO</span> <span class="sql-string">'dev_user'</span>@<span class="sql-string">'localhost'</span>;</code></pre>
                     </div>
                 </div>
                 
-                <!-- 4. Concepts Avancés -->
                 <div class="sql-category">
-                    <h2 class="sql-category-title"><i class="fas fa-star"></i> 4. Concepts Avancés</h2>
-                    
-                    <div class="code-block">
-                        <div class="code-header">
-                            <span>Vue (VIEW)</span>
-                            <button class="copy-btn">Copier</button>
-                        </div>
+                    <h2 class="sql-category-title"><i class="fas fa-star"></i> 5. Concepts Avancés</h2>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="code-block">
+                            <div class="code-header"><span>Vue (VIEW)</span></div>
 <pre><code><span class="sql-keyword">CREATE VIEW</span> vw_clients_agadir <span class="sql-keyword">AS</span>
 <span class="sql-keyword">SELECT</span> * <span class="sql-keyword">FROM</span> clients
-<span class="sql-keyword">WHERE</span> <span class="sql-function">UPPER</span>(adresse) = <span class="sql-function">UPPER</span>(<span class="sql-string">"agadir"</span>);</code></pre>
-                        <div class="definition-box" style="margin-top: 1rem;">
-                            <div class="definition-title">
-                                <i class="fas fa-lightbulb"></i>
-                                <span>Définition</span>
-                            </div>
-                            <p>Table virtuelle qui stocke une requête SELECT réutilisable, toujours à jour avec les données source</p>
+<span class="sql-keyword">WHERE</span> <span class="sql-function">UPPER</span>(adresse) = <span class="sql-string">'AGADIR'</span>;</code></pre>
+                        </div>
+                        <div class="code-block">
+                            <div class="code-header"><span>Table Temporaire</span></div>
+<pre><code><span class="sql-keyword">CREATE TEMPORARY TABLE</span> tmp
+<span class="sql-keyword">SELECT</span> * <span class="sql-keyword">FROM</span> clients <span class="sql-keyword">LIMIT</span> 5;</code></pre>
                         </div>
                     </div>
-                    
-                    <div class="code-block">
-                        <div class="code-header">
-                            <span>Table temporaire</span>
-                            <button class="copy-btn">Copier</button>
-                        </div>
-<pre><code><span class="sql-keyword">CREATE TEMPORARY TABLE</span> temp_clients
-<span class="sql-keyword">SELECT</span> * <span class="sql-keyword">FROM</span> clients <span class="sql-keyword">LIMIT</span> 0;</code></pre>
-                        <div class="definition-box" style="margin-top: 1rem;">
-                            <div class="definition-title">
-                                <i class="fas fa-lightbulb"></i>
-                                <span>Définition</span>
-                            </div>
-                            <p>Table qui existe uniquement pendant la session en cours, utile pour stocker des résultats intermédiaires</p>
-                        </div>
-                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 2rem; background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);">
+                <h2 class="card-title"><i class="fas fa-layer-group"></i> Résumé des Langages</h2>
+                <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 10px; margin-top: 1rem;">
+                    <div class="badge"><strong>DDL:</strong> Structure (Create/Alter)</div>
+                    <div class="badge"><strong>DML:</strong> Données (Insert/Update)</div>
+                    <div class="badge"><strong>DQL:</strong> Lecture (Select)</div>
+                    <div class="badge"><strong>DCL:</strong> Sécurité (Grant/Revoke)</div>
+                    <div class="badge"><strong>TCL:</strong> Transactions (Commit/Rollback)</div>
                 </div>
             </div>
         </section>
 
         <!-- Section d'introduction -->
         <section id="intro" class="section">
-            <h1 class="section-title">Introduction à MySQL Procédural</h1>
+            <h1 class="section-title"><i class=""></i> Introduction à la présentation</h1>
             <p class="section-subtitle">Programmation avancée dans les bases de données MySQL</p>
+
+            <div class="card">
+                <div class="analogy-box">
+                    <h3 class="card-title" style="color: white;"> <i class="fas fa-sitemap" style="color: white;"></i>Plan de la présentation</h3>
+                </div>
+                <h2 class="card-title">1. Présenter le langage de programmation procédural de
+    MySQL ;</h2>
+                <h2 class="card-title">2. Distinguer les différents types des programmes MySQL ;</h2>
+                <h2 class="card-title">3. Maitriser les instructions de bases ;</h2>
+                <h2 class="card-title">4. Maitriser les structures de contrôle ;</h2>
+                
+            </div>
             
             <div class="card">
                 <h2 class="card-title"><i class="fas fa-lightbulb"></i> Qu'est-ce que MySQL Procédural ?</h2>
@@ -961,87 +882,208 @@
             
             <div class="program-list">
                 <!-- Procédures Stockées -->
-                <div class="program-item procedure">
-                    <div class="program-header">
-                        <div class="program-icon procedure">
-                            <i class="fas fa-cube"></i>
-                        </div>
-                        <div>
-                            <h2 class="program-title">Procédures Stockées</h2>
-                            <p>Bloc de code réutilisable qui exécute une série d'instructions SQL. Peut avoir des paramètres d'entrée (IN), de sortie (OUT) ou les deux (INOUT).</p>
-                        </div>
-                    </div>
-                    
-                    <div class="code-block">
-                        <div class="code-header">
-                            <span>Exemple de procédure stockée</span>
-                            <button class="copy-btn">Copier</button>
-                        </div>
-<pre><code><span class="sql-keyword">CREATE PROCEDURE</span> <span class="sql-function">ajouter_client</span>(
-    <span class="sql-keyword">IN</span> nom_param <span class="sql-keyword">VARCHAR</span>(50),
-    <span class="sql-keyword">OUT</span> nouvel_id <span class="sql-keyword">INT</span>
+<div class="program-item procedure">
+    <div class="program-header">
+        <div class="program-icon procedure">
+            <i class="fas fa-cube"></i>
+        </div>
+        <div>
+            <h2 class="program-title">Procédures Stockées</h2>
+            <p>Bloc de code réutilisable qui exécute une série d'instructions SQL. Idéal pour centraliser la logique métier et améliorer les performances.</p>
+        </div>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: #3b82f6;">Syntaxe Générale</h3>
+        <div class="code-block">
+            <div class="code-header">
+                <span>Structure de base</span>
+                <button class="copy-btn">Copier</button>
+            </div>
+<pre><code><span class="sql-keyword">DELIMITER</span> $$
+<span class="sql-keyword">CREATE PROCEDURE</span> <span class="sql-function">nom_procedure</span>(paramètres)
+<span class="sql-keyword">BEGIN</span>
+    <span class="sql-comment">-- instructions SQL</span>
+<span class="sql-keyword">END</span>$$
+<span class="sql-keyword">DELIMITER</span> ;</code></pre>
+        </div>
+    </div>
+
+    <div style="margin-bottom: 1.5rem; overflow-x: auto;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: #3b82f6;">Types de Paramètres</h3>
+        <table style="width: 100%; border-collapse: collapse; background: rgba(255,255,255,0.05); border-radius: 8px; font-size: 0.9rem;">
+            <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left;">
+                    <th style="padding: 10px;">Type</th>
+                    <th style="padding: 10px;">Rôle</th>
+                    <th style="padding: 10px;">Exemple</th>
+                    <th style="padding: 10px;">Avantage</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 10px;"><span class="sql-keyword">IN</span></td>
+                    <td style="padding: 10px;">Entrée</td>
+                    <td style="padding: 10px;"><code>ville VARCHAR(50)</code></td>
+                    <td style="padding: 10px;">Fournit des données sans modification</td>
+                </tr>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 10px;"><span class="sql-keyword">OUT</span></td>
+                    <td style="padding: 10px;">Sortie</td>
+                    <td style="padding: 10px;"><code>total_clients INT</code></td>
+                    <td style="padding: 10px;">Retourne des résultats à l’appelant</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px;"><span class="sql-keyword">INOUT</span></td>
+                    <td style="padding: 10px;">Mixte</td>
+                    <td style="padding: 10px;"><code>counter INT</code></td>
+                    <td style="padding: 10px;">Lit et modifie la valeur passée</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="code-block">
+        <div class="code-header">
+            <span>Exemple : Compter les clients par ville</span>
+            <button class="copy-btn">Copier</button>
+        </div>
+<pre><code><span class="sql-keyword">DELIMITER</span> $$
+<span class="sql-keyword">CREATE PROCEDURE</span> <span class="sql-function">sp_client_par_ville</span>(
+    <span class="sql-keyword">IN</span> ville <span class="sql-keyword">VARCHAR</span>(50), 
+    <span class="sql-keyword">OUT</span> nombre_clients <span class="sql-keyword">INT</span>
 )
 <span class="sql-keyword">BEGIN</span>
-    <span class="sql-keyword">INSERT INTO</span> clients(nom) <span class="sql-keyword">VALUES</span>(nom_param);
-    <span class="sql-keyword">SET</span> nouvel_id = <span class="sql-function">LAST_INSERT_ID</span>();
-<span class="sql-keyword">END</span>;</code></pre>
-                    </div>
-                    
-                    <div style="margin-top: 1rem;">
-                        <div class="badge">SANS valeur de retour</div>
-                        <div class="badge">EXÉCUTÉ avec CALL</div>
-                        <div class="badge">PEUT modifier les données</div>
-                    </div>
-                    
-                    <div style="margin-top: 1rem; padding: 1rem; background-color: rgba(59, 130, 246, 0.1); border-radius: 8px;">
-                        <p><strong>Cas d'utilisation :</strong> Centraliser la logique métier, exécuter plusieurs opérations en une seule requête, améliorer la sécurité en masquant la structure des tables.</p>
-                    </div>
-                </div>
+    <span class="sql-keyword">SELECT COUNT</span>(*) <span class="sql-keyword">INTO</span> nombre_clients
+    <span class="sql-keyword">FROM</span> clients
+    <span class="sql-keyword">WHERE UPPER</span>(adresse) = <span class="sql-keyword">UPPER</span>(ville);
+<span class="sql-keyword">END</span>$$
+<span class="sql-keyword">DELIMITER</span> ;
+
+<span class="sql-comment">-- Utilisation</span>
+<span class="sql-keyword">CALL</span> <span class="sql-function">sp_client_par_ville</span>('Agadir', @total);
+<span class="sql-keyword">SELECT</span> @total;</code></pre>
+    </div>
+
+    <div style="margin-top: 1rem;">
+        <div class="badge">SANS valeur de retour</div>
+        <div class="badge">EXÉCUTÉ avec CALL</div>
+        <div class="badge">PEUT modifier les données</div>
+    </div>
+
+    <div style="margin-top: 1rem; padding: 1rem; background-color: rgba(59, 130, 246, 0.1); border-radius: 8px;">
+        <p style="margin-bottom: 0.5 gold; font-weight: bold;"><i class="fas fa-star" style="margin-right: 5px;"></i> Avantages des procédures :</p>
+        <ul style="list-style: none; padding-left: 0; font-size: 0.9rem; line-height: 1.6;">
+            <li>✅ Centralisent la logique métier complexe</li>
+            <li>✅ Réutilisables dans plusieurs applications</li>
+            <li>✅ Réduisent les erreurs et la répétition</li>
+            <li>✅ Améliorent les performances (limite les échanges réseau)</li>
+        </ul>
+    </div>
+</div>
                 
                 <!-- Fonctions -->
-                <div class="program-item function">
-                    <div class="program-header">
-                        <div class="program-icon function">
-                            <i class="fas fa-code"></i>
-                        </div>
-                        <div>
-                            <h2 class="program-title">Fonctions</h2>
-                            <p>Bloc de code qui retourne toujours une valeur unique. Utilisable dans les requêtes SQL comme n'importe quelle fonction native.</p>
-                        </div>
-                    </div>
-                    
-                    <div class="code-block">
-                        <div class="code-header">
-                            <span>Exemple de fonction</span>
-                            <button class="copy-btn">Copier</button>
-                        </div>
-<pre><code><span class="sql-keyword">CREATE FUNCTION</span> <span class="sql-function">age_client</span>(date_naissance <span class="sql-keyword">DATE</span>)
-<span class="sql-keyword">RETURNS</span> <span class="sql-keyword">INT</span>
-<span class="sql-keyword">DETERMINISTIC</span>
-<span class="sql-keyword">BEGIN</span>
-    <span class="sql-keyword">RETURN</span> <span class="sql-function">TIMESTAMPDIFF</span>(<span class="sql-keyword">YEAR</span>, date_naissance, <span class="sql-function">CURDATE</span>());
-<span class="sql-keyword">END</span>;</code></pre>
-                    </div>
-                    
-                    <div style="margin-top: 1rem;">
-                        <div class="badge badge-success">AVEC valeur de retour</div>
-                        <div class="badge">UTILISÉE dans SELECT</div>
-                        <div class="badge">NE modifie PAS les données</div>
-                    </div>
-                    
-                    <div style="margin-top: 1rem; padding: 1rem; background-color: rgba(16, 185, 129, 0.1); border-radius: 8px;">
-                        <p><strong>Cas d'utilisation :</strong> Calculs réutilisables, transformations de données, validation de données, encapsuler une logique métier complexe dans une expression simple.</p>
-                    </div>
-                </div>
-                
-            
-            <div class="card" style="margin-top: 2rem;">
-                <h2 class="card-title"><i class="fas fa-question-circle"></i> Comment choisir le bon type de programme ?</h2>
-                <div style="margin-top: 1rem;">
-                    <p><strong>Procédure stockée</strong> : Quand vous avez besoin d'exécuter plusieurs opérations et que vous voulez centraliser la logique métier.</p>
-                    <p><strong>Fonction</strong> : Quand vous avez besoin d'un calcul réutilisable dans vos requêtes SELECT, WHERE, etc.</p>
-                </div>
+<div class="program-item function">
+    <div class="program-header">
+        <div class="program-icon function">
+            <i class="fas fa-code"></i>
+        </div>
+        <div>
+            <h2 class="program-title">Fonctions</h2>
+            <p>Bloc de code qui retourne toujours une valeur unique. Utilisable directement dans les requêtes SQL (SELECT, WHERE).</p>
+        </div>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: #10b981;">Syntaxe de base</h3>
+        <div class="code-block">
+            <div class="code-header">
+                <span>Structure complète</span>
+                <button class="copy-btn">Copier</button>
             </div>
+<pre><code><span class="sql-keyword">DELIMITER</span> $$
+<span class="sql-keyword">CREATE FUNCTION</span> <span class="sql-function">nom_fonction</span>(paramètres)
+<span class="sql-keyword">RETURNS</span> type_retour  <span class="sql-comment">-- Type de la valeur renvoyée</span>
+[<span class="sql-keyword">DETERMINISTIC</span> | <span class="sql-keyword">NOT DETERMINISTIC</span>]
+[<span class="sql-keyword">NO SQL</span> | <span class="sql-keyword">READS SQL DATA</span> | <span class="sql-keyword">MODIFIES SQL DATA</span>]
+<span class="sql-keyword">BEGIN</span>
+    <span class="sql-keyword">DECLARE</span> variables; <span class="sql-comment">-- Variables locales</span>
+    <span class="sql-keyword">RETURN</span> valeur;     <span class="sql-comment">-- Retourne UNE seule valeur</span>
+<span class="sql-keyword">END</span>$$
+<span class="sql-keyword">DELIMITER</span> ;</code></pre>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; font-size: 0.85rem;">
+        <div style="padding: 0.8rem; background: rgba(255,255,255,0.05); border-radius: 6px; border-left: 3px solid #10b981;">
+            <strong>Options Déterminisantes :</strong>
+            <ul style="padding-left: 1.2rem; margin-top: 0.5rem;">
+                <li><code>DETERMINISTIC</code>: Résultat constant pour les mêmes entrées.</li>
+                <li><code>NOT DETERMINISTIC</code>: Varie (ex: basé sur <code>CURDATE()</code>).</li>
+            </ul>
+        </div>
+        <div style="padding: 0.8rem; background: rgba(255,255,255,0.05); border-radius: 6px; border-left: 3px solid #10b981;">
+            <strong>Accès aux données :</strong>
+            <ul style="padding-left: 1.2rem; margin-top: 0.5rem;">
+                <li><code>READS SQL DATA</code>: Lit les tables (SELECT).</li>
+                <li><code>CONTAINS SQL</code>: Instructions sans lecture/écriture.</li>
+                <li><code>MODIFIES SQL DATA</code>: Modifie les tables (Rare).</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="code-block">
+        <div class="code-header">
+            <span>Exemple : Compter les clients par ville</span>
+            <button class="copy-btn">Copier</button>
+        </div>
+<pre><code><span class="sql-keyword">DELIMITER</span> $$
+<span class="sql-keyword">CREATE FUNCTION</span> <span class="sql-function">uf_nombre_clients_par_ville</span>(ville <span class="sql-keyword">VARCHAR</span>(50))
+<span class="sql-keyword">RETURNS INT</span>
+<span class="sql-keyword">DETERMINISTIC</span>
+<span class="sql-keyword">CONTAINS SQL</span>
+<span class="sql-keyword">BEGIN</span>
+    <span class="sql-keyword">DECLARE</span> nombre <span class="sql-keyword">INT</span>;
+    <span class="sql-keyword">SET</span> nombre = (<span class="sql-keyword">SELECT COUNT</span>(*) <span class="sql-keyword">FROM</span> clients <span class="sql-keyword">WHERE</span> adresse = ville);
+    <span class="sql-keyword">RETURN</span> nombre;
+<span class="sql-keyword">END</span>$$
+<span class="sql-keyword">DELIMITER</span> ;
+
+<span class="sql-comment">-- Utilisation simple</span>
+<span class="sql-keyword">SELECT</span> <span class="sql-function">uf_nombre_clients_par_ville</span>('Agadir');</code></pre>
+    </div>
+
+    <div style="margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem;">
+        <div class="badge badge-success">AVEC valeur de retour</div>
+        <div class="badge">UTILISÉE dans SELECT / WHERE</div>
+        <div class="badge">❌ Pas de paramètres OUT</div>
+        <div class="badge">❌ Pas de retour de table</div>
+    </div>
+
+    <div style="margin-top: 1rem; padding: 1rem; background-color: rgba(16, 185, 129, 0.1); border-radius: 8px;">
+        <ul style="list-style: none; padding-left: 0; font-size: 0.9rem; line-height: 1.6; margin: 0;">
+            <li>✅ Retourne une valeur unique (scalaire)</li>
+            <li>✅ Parfaite pour les calculs et transformations de colonnes</li>
+            <li>✅ Encapsule la logique métier dans une expression simple</li>
+        </ul>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem; border-top: 4px solid #3b82f6;">
+    <h2 class="card-title"><i class="fas fa-balance-scale"></i> Comment choisir le bon type ?</h2>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem;">
+        <div>
+            <h4 style="color: #3b82f6; margin-bottom: 0.5rem;">Procédure Stockée</h4>
+            <p style="font-size: 0.9rem;">Pour exécuter des <strong>actions</strong>. Idéal quand vous modifiez beaucoup de données ou si vous avez besoin de retourner plusieurs valeurs (via OUT).</p>
+            <code style="background: rgba(0,0,0,0.2); padding: 2px 5px;">CALL ma_proc();</code>
+        </div>
+        <div>
+            <h4 style="color: #10b981; margin-bottom: 0.5rem;">Fonction</h4>
+            <p style="font-size: 0.9rem;">Pour effectuer des <strong>calculs</strong>. Idéal pour être utilisé au milieu d'une requête comme une fonction native (SUM, COUNT, etc.).</p>
+            <code style="background: rgba(0,0,0,0.2); padding: 2px 5px;">SELECT ma_fonc();</code>
+        </div>
+    </div>
+</div>
         </section>
 
         <!-- Section instructions de base -->
@@ -1541,7 +1583,7 @@
             </div>
             
             <div class="card" style="margin-top: 2rem; background: linear-gradient(135deg, var(--bg-highlight), #8b5cf6); color: white;">
-                <h2 class="card-title"><i class="fas fa-trophy"></i> Félicitations !</h2>
+                <h2 class="analogy-title "><i class="fas fa-trophy"></i> Félicitations !</h2>
                 <p>Vous avez complété cette présentation interactive sur MySQL procédural. Vous devriez maintenant être capable de :</p>
                 <ul style="padding-left: 1.5rem; margin: 1rem 0;">
                     <li>Comprendre la différence entre SQL standard et SQL procédural</li>
